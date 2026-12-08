@@ -1,0 +1,38 @@
+check,item,value
+Swanson factor on eight USMPD series,federal funds rate factor,0.9466957171314929
+Swanson factor on eight USMPD series,forward guidance factor,0.940508282440783
+Swanson factor on eight USMPD series,LSAP factor,0.8343211250987479
+"Swanson factor on eight USMPD series, Feb 1994 to Dec 2008",ffr,0.9489536728030755
+"Swanson factor on eight USMPD series, Feb 1994 to Dec 2008",fg,0.9480915141756338
+"Swanson factor on eight USMPD series, Feb 1994 to Dec 2008",lsap,0.7620940186211871
+"Swanson factor on eight USMPD series, Jan 2009 to Oct 2015",ffr,0.8825163109800378
+"Swanson factor on eight USMPD series, Jan 2009 to Oct 2015",fg,0.9279581419770249
+"Swanson factor on eight USMPD series, Jan 2009 to Oct 2015",lsap,0.8938829481008596
+"Swanson factor on eight USMPD series, Dec 2015 to June 2019",ffr,0.9435138047430245
+"Swanson factor on eight USMPD series, Dec 2015 to June 2019",fg,0.99534321738009
+"Swanson factor on eight USMPD series, Dec 2015 to June 2019",lsap,0.9827991626933225
+"Swanson factor on eight USMPD series, scheduled meetings only",ffr,0.9710154073448082
+"Swanson factor on eight USMPD series, scheduled meetings only",fg,0.9525629796064229
+"Swanson factor on eight USMPD series, scheduled meetings only",lsap,0.856218180202027
+USMPD series on Swanson's three factors,MP1,0.8799534546285216
+USMPD series on Swanson's three factors,MP2,0.8229011291390264
+USMPD series on Swanson's three factors,ED2,0.9154577226843956
+USMPD series on Swanson's three factors,ED3,0.9505979510009575
+USMPD series on Swanson's three factors,ED4,0.9444558361765673
+USMPD series on Swanson's three factors,UST2Y,0.8761814796395688
+USMPD series on Swanson's three factors,UST5Y,0.8774340724369194
+USMPD series on Swanson's three factors,UST10Y,0.8521567085640122
+"canonical correlation, factors and eight series",1,0.9851126962289303
+"canonical correlation, factors and eight series",2,0.9612266898027534
+"canonical correlation, factors and eight series",3,0.9107828678673907
+"canonical correlation, factors and three principal components",1,0.9848456486184742
+"canonical correlation, factors and three principal components",2,0.9547828482428524
+"canonical correlation, factors and three principal components",3,0.9045615017765049
+eigenvalue share,1,0.7326000499262141
+eigenvalue share,2,0.16129320613321765
+eigenvalue share,3,0.04930561386090421
+eigenvalue share,4,0.025782309514685228
+eigenvalue share,5,0.016465996707425507
+eigenvalue share,6,0.007801391397485374
+eigenvalue share,7,0.005392755756680649
+eigenvalue share,8,0.0013586767033872188

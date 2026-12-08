@@ -1,0 +1,12 @@
+# public data is downloaded by code/download_public_data.sh
+data_public/
+# written by "python3 ecn593_checks.py panel"; it holds rows of the two public data sets
+results/ecn593_2026-12-06/panel_swanson_dates.csv
+# plain copies of Figure 1 written by the figure scripts
+results/**/fig_number_of_series_plain.png
+__pycache__/
+*.pyc
+.DS_Store
+*.aux
+*.log
+*.out

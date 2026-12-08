@@ -1,0 +1,44 @@
+ECN 593, step 2. Swanson's panel rebuilt from USMPD. Script: code/ecn593_checks.py panel.
+Swanson (2021): 241 announcements, July 1991 to June 2019, eight series: MP1, MP2, ED2, ED3, ED4 and the 2, 5 and 10 year
+Treasury yields, 30-minute windows, data from Federal Reserve Board staff. His matrix of the eight series is not public.
+His spreadsheet (pre-and-post-ZLB-factors-extended.xlsx) holds the 241 dates and his three estimated factors.
+USMPD (sheet Statements): the same eight series for FOMC statements from February 1994, with a flag for unscheduled ones.
+
+Dates in Swanson's file: 241, 1991-07-05 to 2019-06-19. Before February 1994 (not in USMPD): 28.
+Swanson's dates from February 1994: 213. Of these in USMPD: 213 (unscheduled: 9).
+USMPD statements to June 2019 that are not in Swanson's file: 2001-09-17, 2010-05-09 (17 Sep 2001 is the date he leaves out).
+Events with all eight series: T = 213. Swanson's T is 241; the 28 announcements of 1991 to 1993 are missing here.
+By period: Feb 1994 to Dec 2008: 129; Jan 2009 to Oct 2015: 55; Dec 2015 to June 2019: 29.
+All USMPD statements: 279, 1994-02-04 to 2026-09-16 (unscheduled: 18).
+
+How close are the USMPD series to Swanson's data? His factors are linear combinations of his eight series (principal
+components of the standardized series, then a rotation). So a regression of each of his factors on his own eight series has
+an R squared of one. The same regression on the eight USMPD series, 213 common events:
+   federal funds rate factor  R squared 0.9467
+   forward guidance factor    R squared 0.9405
+   LSAP factor                R squared 0.8343
+   The same regression inside a period (R squared for the three factors; standard deviation of his factors in the period):
+      Feb 1994 to Dec 2008     T 129: 0.949 0.948 0.762 | 0.99 1.17 0.44
+      Jan 2009 to Oct 2015     T  55: 0.883 0.928 0.894 | 0.14 0.85 1.00
+      Dec 2015 to June 2019    T  29: 0.944 0.995 0.983 | 0.17 0.77 0.25
+      scheduled meetings only  T 204: 0.971 0.953 0.856 | 0.53 1.01 0.61
+   The events with the largest gap between his factor and the fit from USMPD (u = unscheduled), and their share of the squared gaps:
+      federal funds rate factor: 2008-01-22u, 1998-10-15u, 2001-01-03u, 2001-03-20, 2008-03-11u (0.63)
+      forward guidance factor: 2008-01-22u, 2001-08-21, 2015-09-17, 2015-03-18, 2015-10-28 (0.39)
+      LSAP factor: 2013-06-19, 2013-09-18, 2015-04-29, 2013-05-01, 2013-03-20 (0.35)
+   canonical correlations between his three factors and the eight USMPD series: 0.9851 0.9612 0.9108
+   canonical correlations between his three factors and the first three principal components of the USMPD panel: 0.9848 0.9548 0.9046
+
+The other way round: R squared of each USMPD series on Swanson's three factors (how much three factors explain):
+   MP1     0.880
+   MP2     0.823
+   ED2     0.915
+   ED3     0.951
+   ED4     0.944
+   UST2Y   0.876
+   UST5Y   0.877
+   UST10Y  0.852
+
+Eigenvalues of the correlation matrix of the eight series (T = 213), as shares of their sum: 0.733 0.161 0.049 0.026 0.016 0.008 0.005 0.001
+Standard deviation of each series in basis points: MP1 7.2, MP2 5.1, ED2 6.2, ED3 6.7, ED4 6.7, UST2Y 5.7, UST5Y 5.8, UST10Y 5.1
+Event sizes (root mean square of the eight standardized series): median 0.49, 90th percentile 1.45, largest 5.69 on 2001-04-18.

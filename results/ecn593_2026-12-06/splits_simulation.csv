@@ -1,0 +1,5 @@
+design,panels,rej2_yields_one_group,rej2_yields_both_groups,rej3_yields_one_group,rej3_yields_both_groups,share_panels_like_data
+"two factors, noise uncorrelated",40,0.06416666666666666,0.07694444444444444,0.02375,0.034375,0.0
+"three factors, the third as in the data (it loads on futures and yields), noise uncorrelated",40,0.11750000000000001,0.7406944444444445,0.04375,0.16885416666666667,0.075
+"two factors, noise of neighbouring Treasury yields correlated (0.6), futures noise uncorrelated",40,0.058750000000000004,0.31930555555555556,0.043125000000000004,0.08895833333333332,0.0
+"two factors, noise of neighbours correlated inside both markets (0.6)",40,0.20041666666666663,0.7045833333333332,0.09,0.28312499999999996,0.025

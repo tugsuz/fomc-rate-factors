@@ -1,0 +1,207 @@
+ECN 593, step 3. The test of the rates literature. Script: code/ecn593_checks.py cd.
+Gurkaynak, Sack and Swanson (2005, appendix) and Swanson (2021, Section 2): X = F L + e with m0 factors and noise that is
+uncorrelated across series. H0: Cov(x) = L'L + D with D diagonal. W = T [s - sigma]' G^{-1} [s - sigma], minimized over L and D;
+s = vech of the sample covariance matrix, G = sample covariance matrix of vech(x_t x_t').
+Degrees of freedom: n(n+1)/2 - (n m0 + n) + m0(m0-1)/2. The papers write k0 for m0.
+The statistic does not change when a series is multiplied by a constant. 'not scaled' = the series as they are.
+'scaled' = each series standardized, then each event divided by the root mean square of its values (the term paper's scaling).
+Estimate: the first m0 that is not rejected.
+The search (function cd_min): 30 starting points with the bound that noise variances are not negative, and 30 without the
+bound, each followed by a run with the bound. W is the smallest value with the bound.
+'W, first start': the value from the first starting point alone (principal components). 'share of starts': the share of the
+starting points with the bound that end at W. 'W without bound': the smallest value when noise variances may be negative.
+'zero variances': the number of series whose fitted noise variance is below 0.001 of the variance of the series.
+
+Swanson's eight series: MP1 MP2 ED2 ED3 ED4 UST2Y UST5Y UST10Y
+   Swanson's dates in USMPD, Feb 1994 to June 2019; not scaled; T = 213. Estimate at 5 percent: 3; at 1 percent: 3; with the first starting point only: 3
+      m0:                          0         1         2         3         4
+      W:                       125.8      61.5      30.4      12.5       1.7
+      degrees of freedom:         28        20        13         7         2
+      P:                      0.0000    0.0000    0.0041    0.0840    0.4300
+      W, first start:          125.8      62.9      36.0      12.5       1.7
+      P, first start:         0.0000    0.0000    0.0006    0.0840    0.4300
+      share of starts:          1.00      0.27      0.00      1.00      0.40
+      W without bound:         125.8      58.8      29.8      11.1       1.1
+      zero variances:              2         3         1         0         3
+      Swanson (2021), Table 2, T = 241, July 1991 to June 2019:
+      W:                        92.8      56.8      28.5      11.7
+      P:                      0.0000    0.0000    0.0080    0.1110
+   Swanson's dates in USMPD, Feb 1994 to June 2019; scaled; T = 213. Estimate at 5 percent: 3; at 1 percent: 3; with the first starting point only: 3
+      m0:                          0         1         2         3         4
+      W:                      1586.0     179.2      70.1      10.3       0.3
+      degrees of freedom:         28        20        13         7         2
+      P:                      0.0000    0.0000    0.0000    0.1740    0.8457
+      W, first start:         1586.0     179.2      70.1      10.3       5.1
+      P, first start:         0.0000    0.0000    0.0000    0.1740    0.0798
+      share of starts:          1.00      1.00      1.00      0.90      0.60
+      W without bound:        1586.0     179.2      70.1       7.4       0.3
+      zero variances:              0         0         0         2         1
+   the same without 18 March 2009; not scaled; T = 212. Estimate at 5 percent: 3; at 1 percent: 3; with the first starting point only: 3
+      m0:                          0         1         2         3         4
+      W:                       127.2      64.2      38.9      13.5       2.3
+      degrees of freedom:         28        20        13         7         2
+      P:                      0.0000    0.0000    0.0002    0.0604    0.3195
+      W, first start:          127.2      69.9      48.0      13.5       2.3
+      P, first start:         0.0000    0.0000    0.0000    0.0604    0.3195
+      share of starts:          1.00      0.40      0.17      0.93      0.57
+      W without bound:         127.2      61.6      33.8      11.5       0.2
+      zero variances:              3         3         2         1         3
+   the same, scheduled meetings only; not scaled; T = 204. Estimate at 5 percent: 4; at 1 percent: 3; with the first starting point only: 4
+      m0:                          0         1         2         3         4
+      W:                       128.3      57.7      35.9      14.7       4.1
+      degrees of freedom:         28        20        13         7         2
+      P:                      0.0000    0.0000    0.0006    0.0403    0.1317
+      W, first start:          128.3      57.7      38.1      14.7       4.5
+      P, first start:         0.0000    0.0000    0.0003    0.0403    0.1047
+      share of starts:          1.00      1.00      0.30      0.80      0.40
+      W without bound:         128.3      57.2      32.9      12.6       0.6
+      zero variances:              1         3         3         2         2
+   Swanson's dates, Feb 1994 to Dec 2008; not scaled; T = 129. Estimate at 5 percent: 3; at 1 percent: 3; with the first starting point only: 4
+      m0:                          0         1         2         3         4
+      W:                        95.2      54.2      29.0      10.1       0.1
+      degrees of freedom:         28        20        13         7         2
+      P:                      0.0000    0.0001    0.0065    0.1819    0.9324
+      W, first start:           95.2      83.3      29.0      16.3       0.1
+      P, first start:         0.0000    0.0000    0.0065    0.0225    0.9324
+      share of starts:          1.00      0.60      0.70      0.53      1.00
+      W without bound:          95.2      51.6      23.2      10.1       0.1
+      zero variances:              3         2         1         0         3
+   Swanson's dates, Jan 2009 to June 2019; not scaled; T = 84. Estimate at 5 percent: 3; at 1 percent: 3; with the first starting point only: 4
+      m0:                          0         1         2         3         4
+      W:                        82.4      52.2      28.2      12.0       4.3
+      degrees of freedom:         28        20        13         7         2
+      P:                      0.0000    0.0001    0.0085    0.0991    0.1180
+      W, first start:           82.4      52.5      30.1      18.2       4.3
+      P, first start:         0.0000    0.0001    0.0046    0.0110    0.1180
+      share of starts:          1.00      0.07      0.07      0.33      0.47
+      W without bound:          82.4      48.7      22.7       8.4       1.5
+      zero variances:              2         2         4         2         3
+   all USMPD statements without 17 Sep 2001, Feb 1994 to Sep 2026; not scaled; T = 278. Estimate at 5 percent: 4; at 1 percent: 3; with the first starting point only: 4
+      m0:                          0         1         2         3         4
+      W:                       144.2      74.1      38.1      15.3       2.6
+      degrees of freedom:         28        20        13         7         2
+      P:                      0.0000    0.0000    0.0003    0.0319    0.2694
+      W, first start:          144.2      74.1      44.5      15.3       2.6
+      P, first start:         0.0000    0.0000    0.0000    0.0319    0.2694
+      share of starts:          1.00      1.00      0.20      0.93      0.53
+      W without bound:         144.2      74.1      37.3      12.8       1.0
+      zero variances:              3         1         1         0         3
+   all USMPD statements without 17 Sep 2001, Feb 1994 to Sep 2026; scaled; T = 278. Estimate at 5 percent: 4; at 1 percent: 3; with the first starting point only: 4
+      m0:                          0         1         2         3         4
+      W:                      1986.6     230.5      78.9      16.7       0.4
+      degrees of freedom:         28        20        13         7         2
+      P:                      0.0000    0.0000    0.0000    0.0198    0.8163
+      W, first start:         1986.6     230.5      78.9      16.7       0.4
+      P, first start:         0.0000    0.0000    0.0000    0.0198    0.8163
+      share of starts:          1.00      1.00      1.00      0.90      0.70
+      W without bound:        1986.6     230.5      78.9      13.3       0.4
+      zero variances:              0         0         1         1         0
+   all scheduled USMPD statements, Feb 1994 to Sep 2026; not scaled; T = 261. Estimate at 5 percent: 4; at 1 percent: 4; with the first starting point only: > 4
+      m0:                          0         1         2         3         4
+      W:                       148.0      69.9      42.9      19.0       5.3
+      degrees of freedom:         28        20        13         7         2
+      P:                      0.0000    0.0000    0.0000    0.0083    0.0720
+      W, first start:          148.0      69.9      44.4      19.0       7.1
+      P, first start:         0.0000    0.0000    0.0000    0.0083    0.0287
+      share of starts:          1.00      1.00      0.27      0.73      0.33
+      W without bound:         148.0      69.3      39.4      16.9       0.8
+      zero variances:              2         3         3         2         3
+
+the five futures of GSS (2005): MP1 MP2 ED2 ED3 ED4
+   Swanson's dates in USMPD, Feb 1994 to June 2019; not scaled; T = 213. Estimate at 5 percent: > 2; at 1 percent: 2; with the first starting point only: > 2
+      m0:                          0         1         2
+      W:                        58.5      22.7       4.3
+      degrees of freedom:         10         5         1
+      P:                      0.0000    0.0004    0.0386
+      W, first start:           58.5      22.7       5.6
+      P, first start:         0.0000    0.0004    0.0181
+      share of starts:          1.00      0.97      0.23
+      W without bound:          58.5      22.7       0.8
+      zero variances:              0         1         2
+   Swanson's dates in USMPD, Feb 1994 to June 2019; scaled; T = 213. Estimate at 5 percent: 2; at 1 percent: 2; with the first starting point only: 2
+      m0:                          0         1         2
+      W:                       741.8      70.8       0.1
+      degrees of freedom:         10         5         1
+      P:                      0.0000    0.0000    0.7618
+      W, first start:          741.8      70.8       0.1
+      P, first start:         0.0000    0.0000    0.7618
+      share of starts:          1.00      1.00      1.00
+      W without bound:         741.8      70.8       0.1
+      zero variances:              0         0         0
+   the same without 18 March 2009; not scaled; T = 212. Estimate at 5 percent: > 2; at 1 percent: 2; with the first starting point only: > 2
+      m0:                          0         1         2
+      W:                        58.1      22.8       4.3
+      degrees of freedom:         10         5         1
+      P:                      0.0000    0.0004    0.0387
+      W, first start:           58.1      23.3       5.5
+      P, first start:         0.0000    0.0003    0.0186
+      share of starts:          1.00      0.23      0.23
+      W without bound:          58.1      22.8       0.8
+      zero variances:              0         1         2
+   the same, scheduled meetings only; not scaled; T = 204. Estimate at 5 percent: 2; at 1 percent: 2; with the first starting point only: 2
+      m0:                          0         1         2
+      W:                        55.2      21.5       2.9
+      degrees of freedom:         10         5         1
+      P:                      0.0000    0.0006    0.0888
+      W, first start:           55.2      35.3       2.9
+      P, first start:         0.0000    0.0000    0.0888
+      share of starts:          1.00      0.37      1.00
+      W without bound:          55.2      20.3       0.0
+      zero variances:              1         1         1
+   Swanson's dates, Feb 1994 to Dec 2008; not scaled; T = 129. Estimate at 5 percent: > 2; at 1 percent: 2; with the first starting point only: > 2
+      m0:                          0         1         2
+      W:                        48.9      18.4       4.2
+      degrees of freedom:         10         5         1
+      P:                      0.0000    0.0024    0.0416
+      W, first start:           48.9      18.4       5.5
+      P, first start:         0.0000    0.0024    0.0196
+      share of starts:          1.00      1.00      0.37
+      W without bound:          48.9      18.4       1.1
+      zero variances:              0         0         2
+   Swanson's dates, Jan 2009 to June 2019; not scaled; T = 84. Estimate at 5 percent: 1; at 1 percent: 1; with the first starting point only: 1
+      m0:                          0         1         2
+      W:                        37.8       8.4       3.2
+      degrees of freedom:         10         5         1
+      P:                      0.0000    0.1366    0.0733
+      W, first start:           37.8       8.4       4.2
+      P, first start:         0.0000    0.1366    0.0404
+      share of starts:          1.00      0.97      0.20
+      W without bound:          37.8       7.2       1.1
+      zero variances:              1         1         1
+   all USMPD statements without 17 Sep 2001, Feb 1994 to Sep 2026; not scaled; T = 278. Estimate at 5 percent: > 2; at 1 percent: 2; with the first starting point only: > 2
+      m0:                          0         1         2
+      W:                        74.6      26.9       5.9
+      degrees of freedom:         10         5         1
+      P:                      0.0000    0.0001    0.0151
+      W, first start:           74.6      26.9       8.4
+      P, first start:         0.0000    0.0001    0.0037
+      share of starts:          1.00      1.00      0.17
+      W without bound:          74.6      26.3       1.5
+      zero variances:              0         1         2
+   all USMPD statements without 17 Sep 2001, Feb 1994 to Sep 2026; scaled; T = 278. Estimate at 5 percent: 2; at 1 percent: 2; with the first starting point only: 2
+      m0:                          0         1         2
+      W:                       893.9      67.1       2.6
+      degrees of freedom:         10         5         1
+      P:                      0.0000    0.0000    0.1038
+      W, first start:          893.9      67.1       2.6
+      P, first start:         0.0000    0.0000    0.1038
+      share of starts:          1.00      1.00      1.00
+      W without bound:         893.9      66.4       2.6
+      zero variances:              0         1         1
+   all scheduled USMPD statements, Feb 1994 to Sep 2026; not scaled; T = 261. Estimate at 5 percent: > 2; at 1 percent: 2; with the first starting point only: > 2
+      m0:                          0         1         2
+      W:                        70.9      25.7       4.2
+      degrees of freedom:         10         5         1
+      P:                      0.0000    0.0001    0.0393
+      W, first start:           70.9      48.6       4.2
+      P, first start:         0.0000    0.0000    0.0393
+      share of starts:          1.00      0.70      1.00
+      W without bound:          70.9      23.3       0.0
+      zero variances:              0         1         1
+
+Check of the search: the function cd_factor of 25 November (numerical derivatives, 12 starting points) on the first sample,
+W for m0 = 0, ..., 4: 125.818 61.476 30.391 12.544 1.688
+
+Published results. Swanson (2021), Table 2: W = 92.8 (28 df), 56.8 (20), 28.5 (13), 11.7 (7); P = 7.2e-9, 0.00002, 0.008, 0.111; three factors.
+GSS, working paper of November 2004, Table 2 (five futures, 133 announcements, Jan 1990 to May 2004): W = 35.19 (10 df, P 0.0001),
+15.45 (5 df, P 0.009), 2.11 (1 df, P 0.146); two factors.

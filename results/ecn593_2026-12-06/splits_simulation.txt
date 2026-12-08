@@ -1,0 +1,14 @@
+ECN 593, addition to steps 4 and 6. The 70 splits of the eight series on artificial panels. Script: code/ecn593_checks.py splits.
+Design of step 6 (ten series, T = 213, event sizes from the data); the tests use Swanson's eight series, not scaled.
+40 panels for each design. Cells: share of all tests (panels x splits x choices of regressors) that reject two factors
+at 5 percent, by the place of the three Treasury yields. In the data (step 4, part d): 0.00 when the three yields are in one
+group, 0.86 when they are in both groups.
+
+   two factors, noise uncorrelated:
+      two factors rejected: yields in one group 0.06, yields in both groups 0.08 | three factors rejected: 0.02, 0.03 | panels with a gap as in the data (at most 0.05 against at least 0.80): 0.00
+   three factors, the third as in the data (it loads on futures and yields), noise uncorrelated:
+      two factors rejected: yields in one group 0.12, yields in both groups 0.74 | three factors rejected: 0.04, 0.17 | panels with a gap as in the data (at most 0.05 against at least 0.80): 0.07
+   two factors, noise of neighbouring Treasury yields correlated (0.6), futures noise uncorrelated:
+      two factors rejected: yields in one group 0.06, yields in both groups 0.32 | three factors rejected: 0.04, 0.09 | panels with a gap as in the data (at most 0.05 against at least 0.80): 0.00
+   two factors, noise of neighbours correlated inside both markets (0.6):
+      two factors rejected: yields in one group 0.20, yields in both groups 0.70 | three factors rejected: 0.09, 0.28 | panels with a gap as in the data (at most 0.05 against at least 0.80): 0.03

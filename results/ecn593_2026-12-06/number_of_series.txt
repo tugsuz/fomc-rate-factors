@@ -1,0 +1,32 @@
+ECN 593, step 5. Both methods against the number of series. Script: code/ecn593_checks.py series.
+Sample: Swanson's dates in USMPD, Feb 1994 to June 2019. Series not scaled.
+One panel: N = 5 is the set of GSS (2005): MP1 MP2 ED2 ED3 ED4. Then one series is added at a time: UST2Y UST10Y UST5Y UST30Y ED6 UST3M ED8 ED1 ED5 FF4 ED7.
+N = 8 is the set of Swanson (2021).
+CD: the test of the literature, first m0 not rejected at 5 percent ('> c' = every value that can be tested is rejected; c is the cap).
+It is computed up to N = 12: the weighting matrix has N(N+1)/2 rows (78 at N = 12, 136 at N = 16) and T is about 213.
+Search: 12 starting points with the bound on the noise variances and 4 without (function cd_min).
+AP: Ahn and Perez (2010), most frequent estimate over 300 random splits (its share). The criteria can reach N/2 - 1 (the bound).
+
+   N  5 (+GSS set) T 213: CD > 2 (cap 2; P at the estimate none) | AP bound 1: seq 2 (1.00)  bic1 1 (0.56)  bic2 1 (1.00)  bic3 1 (0.83)
+   N  6 (+UST2Y  ) T 213: CD > 2 (cap 2; P at the estimate none) | AP bound 2: seq 2 (0.67)  bic1 1 (0.57)  bic2 2 (0.88)  bic3 1 (0.68)
+   N  7 (+UST10Y ) T 213: CD 3 (cap 3; P at the estimate 0.168) | AP bound 2: seq 3 (0.57)  bic1 0 (0.65)  bic2 2 (0.72)  bic3 1 (0.73)
+   N  8 (+UST5Y  ) T 213: CD 3 (cap 4; P at the estimate 0.084) | AP bound 3: seq 3 (0.61)  bic1 0 (0.72)  bic2 3 (0.68)  bic3 1 (0.68)
+   N  9 (+UST30Y ) T 213: CD 4 (cap 5; P at the estimate 0.173) | AP bound 3: seq 4 (0.48)  bic1 0 (0.91)  bic2 3 (0.43)  bic3 1 (0.74)
+   N 10 (+ED6    ) T 213: CD 4 (cap 5; P at the estimate 0.306) | AP bound 4: seq 4 (0.31)  bic1 0 (0.99)  bic2 4 (0.44)  bic3 0 (0.73)
+   N 11 (+UST3M  ) T 213: CD 5 (cap 6; P at the estimate 0.190) | AP bound 4: seq 4 (0.35)  bic1 0 (1.00)  bic2 4 (0.33)  bic3 0 (0.76)
+   N 12 (+ED8    ) T 212: CD 4 (cap 7; P at the estimate 0.063) | AP bound 5: seq 4 (0.33)  bic1 0 (1.00)  bic2 1 (0.31)  bic3 0 (0.96)
+   N 13 (+ED1    ) T 212: CD not computed | AP bound 5: seq 5 (0.40)  bic1 0 (1.00)  bic2 0 (0.59)  bic3 0 (0.97)
+   N 14 (+ED5    ) T 212: CD not computed | AP bound 6: seq 5 (0.36)  bic1 0 (1.00)  bic2 0 (0.81)  bic3 0 (1.00)
+   N 15 (+FF4    ) T 212: CD not computed | AP bound 6: seq 5 (0.29)  bic1 0 (1.00)  bic2 0 (0.90)  bic3 0 (1.00)
+   N 16 (+ED7    ) T 212: CD not computed | AP bound 7: seq 4 (0.31)  bic1 0 (1.00)  bic2 0 (0.92)  bic3 0 (1.00)
+
+Two markets: group one = P futures (the five of GSS, then ED6 ED8 ED1 ED5 FF4 ED7 one at a time); group two = five Treasury yields
+(UST3M UST2Y UST5Y UST10Y UST30Y). The criteria can reach 4. cc: the first four canonical correlations.
+CD rank: the Cragg and Donald rank test of the cross-covariance matrix, first r0 not rejected at 5 percent.
+   P  5 futures and 5 yields (N = 10) T 213: seq 2 (0.93)  bic1 0 (1.00)  bic2 2 (1.00)  bic3 1 (0.65) | CD rank 2 | cc 0.928 0.664 0.195 0.166
+   P  6 futures and 5 yields (N = 11) T 213: seq 3 (0.52)  bic1 0 (1.00)  bic2 2 (1.00)  bic3 0 (1.00) | CD rank 2 | cc 0.945 0.689 0.358 0.179
+   P  7 futures and 5 yields (N = 12) T 212: seq 3 (0.76)  bic1 0 (1.00)  bic2 3 (0.44)  bic3 1 (0.59) | CD rank 2 | cc 0.956 0.714 0.434 0.179
+   P  8 futures and 5 yields (N = 13) T 212: seq 3 (0.86)  bic1 0 (1.00)  bic2 1 (0.52)  bic3 1 (0.52) | CD rank 2 | cc 0.956 0.714 0.441 0.193
+   P  9 futures and 5 yields (N = 14) T 212: seq 3 (0.84)  bic1 0 (1.00)  bic2 1 (0.46)  bic3 0 (0.54) | CD rank 2 | cc 0.957 0.716 0.469 0.205
+   P 10 futures and 5 yields (N = 15) T 212: seq 3 (0.83)  bic1 0 (1.00)  bic2 0 (0.54)  bic3 0 (0.54) | CD rank 2 | cc 0.957 0.724 0.479 0.227
+   P 11 futures and 5 yields (N = 16) T 212: seq 3 (0.51)  bic1 0 (1.00)  bic2 1 (0.55)  bic3 1 (0.55) | CD rank 2 | cc 0.958 0.727 0.479 0.231

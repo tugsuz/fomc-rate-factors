@@ -1,0 +1,99 @@
+ECN 593, step 6. Artificial panels with a known number of factors. Script: code/ecn593_checks.py sim.
+Ten series: MP1 MP2 ED2 ED3 ED4 UST3M UST2Y UST5Y UST10Y UST30Y. The model is fitted to these series on Swanson's dates in USMPD (T = 213, series standardized):
+loadings of three factors from the first three principal components, noise variances from what is left.
+Shares of the first four principal components in the data: 0.659 0.184 0.064 0.045.
+c3: the loadings of the third factor are multiplied by c3. c3 = 0: two factors. c3 = 1: the third factor as in the data.
+rho: the noise of series i and j of the same market has correlation rho^|i-j| (order: MP1 MP2 ED2 ED3 ED4, and 3M 2Y 5Y 10Y 30Y).
+The noise of the two markets is uncorrelated. rho = 0: the model of the literature holds (noise uncorrelated across series).
+sizes: 'equal' = all events alike; 'data' = each event is multiplied by an event size drawn from the data.
+Methods. CD: the test of the literature on Swanson's eight series, first m0 not rejected at 5 percent (m0 = 0, ..., 4), with the
+wider search of cd_min. CD1: the same test when the search uses the first starting point only (principal components).
+AP 4+4: Ahn and Perez on the same eight series, random splits into 4 and 4 (the criteria can reach 3).
+AP 5+3: the eight series split by market, five futures and three yields (the criteria can reach 2; seq can reach 3).
+AP 5+5: all ten series, five futures and five yields (the criteria can reach 4).
+AP estimates: the most frequent value over 30 random splits or orders; seq = sequential test at 0.05 sqrt(500/T).
+'scaled': the same AP estimates after each event is divided by the root mean square of its standardized values.
+Cells: share of panels with the true number of factors (mean estimate). 'rej 2', 'rej 3': share of panels in which
+the CD test rejects two and three factors at 5 percent. 'zero': share of panels with a noise variance at zero at the minimum
+for m0 = 2 and m0 = 3.
+
+T = 213, sizes: data, rho = 0.0  (200 panels in each row)
+   c3 0.00, true number 2
+      CD 0.94 (1.95)  rej 2 0.01  rej 3 0.00  zero 0.10 0.53 | CD1 0.93 (1.96)  rej 2 0.01  rej 3 0.00
+      AP 4+4: seq 0.98 (2.00)  bic1 0.00 (0.00)  bic2 0.95 (1.94)  bic3 0.06 (0.15) | scaled: seq 0.99 (2.01)  bic1 1.00 (2.00)  bic2 0.98 (2.02)  bic3 1.00 (2.00)
+      AP 5+3: seq 0.91 (2.05)  bic1 0.01 (0.01)  bic2 0.96 (1.94)  bic3 0.34 (0.82) | scaled: seq 0.91 (2.10)  bic1 1.00 (2.00)  bic2 1.00 (2.00)  bic3 1.00 (2.00)
+      AP 5+5: seq 0.92 (2.02)  bic1 0.00 (0.00)  bic2 0.79 (1.72)  bic3 0.01 (0.03) | scaled: seq 0.85 (2.15)  bic1 1.00 (2.00)  bic2 0.90 (2.10)  bic3 1.00 (2.00)
+   c3 0.25, true number 3
+      CD 0.03 (1.91)  rej 2 0.04  rej 3 0.01  zero 0.10 0.59 | CD1 0.04 (1.94)  rej 2 0.04  rej 3 0.01
+      AP 4+4: seq 0.00 (1.99)  bic1 0.00 (0.00)  bic2 0.01 (1.91)  bic3 0.00 (0.18) | scaled: seq 0.03 (2.02)  bic1 0.00 (2.00)  bic2 0.04 (2.04)  bic3 0.00 (2.00)
+      AP 5+3: seq 0.10 (2.05)  bic1 0.00 (0.00)  bic2 0.00 (1.85)  bic3 0.00 (0.77) | scaled: seq 0.09 (2.09)  bic1 0.00 (2.00)  bic2 0.00 (2.00)  bic3 0.00 (2.00)
+      AP 5+5: seq 0.05 (2.02)  bic1 0.00 (0.00)  bic2 0.03 (1.61)  bic3 0.00 (0.08) | scaled: seq 0.09 (2.12)  bic1 0.00 (2.00)  bic2 0.08 (2.10)  bic3 0.00 (2.00)
+   c3 0.50, true number 3
+      CD 0.21 (2.21)  rej 2 0.23  rej 3 0.01  zero 0.20 0.59 | CD1 0.25 (2.29)  rej 2 0.28  rej 3 0.04
+      AP 4+4: seq 0.08 (2.08)  bic1 0.00 (0.00)  bic2 0.12 (2.04)  bic3 0.00 (0.04) | scaled: seq 0.34 (2.33)  bic1 0.01 (2.02)  bic2 0.40 (2.40)  bic3 0.00 (2.00)
+      AP 5+3: seq 0.08 (2.03)  bic1 0.00 (0.01)  bic2 0.00 (1.77)  bic3 0.00 (0.57) | scaled: seq 0.10 (2.10)  bic1 0.00 (1.99)  bic2 0.00 (2.00)  bic3 0.00 (2.00)
+      AP 5+5: seq 0.07 (2.01)  bic1 0.00 (0.00)  bic2 0.04 (1.54)  bic3 0.00 (0.03) | scaled: seq 0.10 (2.17)  bic1 0.00 (2.00)  bic2 0.06 (2.10)  bic3 0.00 (2.00)
+   c3 1.00, true number 3
+      CD 0.58 (2.60)  rej 2 0.59  rej 3 0.01  zero 0.41 0.58 | CD1 0.70 (2.75)  rej 2 0.72  rej 3 0.03
+      AP 4+4: seq 0.82 (2.83)  bic1 0.00 (0.00)  bic2 0.83 (2.71)  bic3 0.00 (0.03) | scaled: seq 0.96 (3.02)  bic1 0.89 (2.89)  bic2 1.00 (3.00)  bic3 0.50 (2.50)
+      AP 5+3: seq 0.04 (1.28)  bic1 0.00 (0.06)  bic2 0.00 (1.08)  bic3 0.00 (0.64) | scaled: seq 0.06 (1.69)  bic1 0.00 (1.07)  bic2 0.00 (1.58)  bic3 0.00 (1.16)
+      AP 5+5: seq 0.07 (1.93)  bic1 0.00 (0.00)  bic2 0.02 (1.46)  bic3 0.00 (0.04) | scaled: seq 0.10 (2.10)  bic1 0.00 (1.99)  bic2 0.07 (2.09)  bic3 0.00 (2.00)
+
+T = 213, sizes: data, rho = 0.3  (200 panels in each row)
+   c3 0.00, true number 2
+      CD 0.56 (2.43)  rej 2 0.41  rej 3 0.03  zero 0.31 0.62 | CD1 0.51 (2.58)  rej 2 0.47  rej 3 0.12
+      AP 4+4: seq 0.90 (2.11)  bic1 0.00 (0.00)  bic2 0.81 (2.06)  bic3 0.01 (0.04) | scaled: seq 0.51 (2.54)  bic1 0.98 (2.02)  bic2 0.40 (2.60)  bic3 1.00 (2.00)
+      AP 5+3: seq 0.89 (2.04)  bic1 0.00 (0.01)  bic2 0.93 (1.91)  bic3 0.32 (0.79) | scaled: seq 0.88 (2.12)  bic1 1.00 (2.00)  bic2 1.00 (2.00)  bic3 1.00 (2.00)
+      AP 5+5: seq 0.93 (2.02)  bic1 0.00 (0.00)  bic2 0.81 (1.75)  bic3 0.01 (0.02) | scaled: seq 0.86 (2.17)  bic1 1.00 (2.00)  bic2 0.89 (2.14)  bic3 1.00 (2.00)
+   c3 0.50, true number 3
+      CD 0.53 (2.60)  rej 2 0.57  rej 3 0.04  zero 0.43 0.66 | CD1 0.54 (2.73)  rej 2 0.62  rej 3 0.10
+      AP 4+4: seq 0.39 (2.38)  bic1 0.00 (0.00)  bic2 0.51 (2.40)  bic3 0.00 (0.04) | scaled: seq 0.88 (2.94)  bic1 0.23 (2.23)  bic2 0.94 (2.94)  bic3 0.01 (2.00)
+      AP 5+3: seq 0.07 (1.98)  bic1 0.00 (0.01)  bic2 0.00 (1.73)  bic3 0.00 (0.60) | scaled: seq 0.07 (2.07)  bic1 0.00 (1.99)  bic2 0.00 (2.00)  bic3 0.00 (2.00)
+      AP 5+5: seq 0.06 (1.93)  bic1 0.00 (0.00)  bic2 0.03 (1.44)  bic3 0.00 (0.07) | scaled: seq 0.10 (2.16)  bic1 0.00 (2.00)  bic2 0.10 (2.12)  bic3 0.00 (2.00)
+   c3 1.00, true number 3
+      CD 0.68 (2.84)  rej 2 0.76  rej 3 0.07  zero 0.58 0.76 | CD1 0.70 (2.98)  rej 2 0.82  rej 3 0.12
+      AP 4+4: seq 0.93 (2.99)  bic1 0.00 (0.00)  bic2 0.93 (2.82)  bic3 0.00 (0.01) | scaled: seq 0.96 (3.04)  bic1 0.98 (2.98)  bic2 1.00 (3.00)  bic3 0.76 (2.75)
+      AP 5+3: seq 0.04 (1.43)  bic1 0.00 (0.04)  bic2 0.00 (1.13)  bic3 0.00 (0.62) | scaled: seq 0.09 (1.79)  bic1 0.00 (1.10)  bic2 0.00 (1.68)  bic3 0.00 (1.18)
+      AP 5+5: seq 0.04 (1.98)  bic1 0.00 (0.00)  bic2 0.03 (1.50)  bic3 0.00 (0.03) | scaled: seq 0.14 (2.18)  bic1 0.00 (1.99)  bic2 0.13 (2.14)  bic3 0.00 (2.00)
+
+T = 213, sizes: data, rho = 0.6  (200 panels in each row)
+   c3 0.00, true number 2
+      CD 0.13 (3.21)  rej 2 0.87  rej 3 0.30  zero 0.65 0.88 | CD1 0.09 (3.51)  rej 2 0.91  rej 3 0.53
+      AP 4+4: seq 0.21 (2.98)  bic1 0.00 (0.00)  bic2 0.14 (2.73)  bic3 0.00 (0.01) | scaled: seq 0.02 (3.29)  bic1 0.55 (2.46)  bic2 0.01 (3.00)  bic3 0.99 (2.00)
+      AP 5+3: seq 0.93 (2.04)  bic1 0.00 (0.00)  bic2 0.94 (1.90)  bic3 0.35 (0.81) | scaled: seq 0.89 (2.12)  bic1 1.00 (2.00)  bic2 1.00 (2.00)  bic3 1.00 (2.00)
+      AP 5+5: seq 0.91 (2.04)  bic1 0.00 (0.00)  bic2 0.78 (1.65)  bic3 0.00 (0.01) | scaled: seq 0.91 (2.11)  bic1 0.99 (2.00)  bic2 0.93 (2.08)  bic3 1.00 (2.00)
+   c3 0.50, true number 3
+      CD 0.55 (3.36)  rej 2 0.91  rej 3 0.35  zero 0.81 0.92 | CD1 0.46 (3.60)  rej 2 0.94  rej 3 0.50
+      AP 4+4: seq 0.86 (3.01)  bic1 0.00 (0.00)  bic2 0.93 (2.87)  bic3 0.00 (0.03) | scaled: seq 0.88 (3.12)  bic1 0.93 (2.92)  bic2 1.00 (3.00)  bic3 0.23 (2.23)
+      AP 5+3: seq 0.07 (2.00)  bic1 0.00 (0.02)  bic2 0.00 (1.73)  bic3 0.00 (0.68) | scaled: seq 0.10 (2.10)  bic1 0.00 (1.99)  bic2 0.00 (2.00)  bic3 0.00 (2.00)
+      AP 5+5: seq 0.07 (2.01)  bic1 0.00 (0.00)  bic2 0.03 (1.57)  bic3 0.00 (0.07) | scaled: seq 0.09 (2.11)  bic1 0.00 (2.00)  bic2 0.10 (2.12)  bic3 0.00 (2.00)
+   c3 1.00, true number 3
+      CD 0.41 (3.68)  rej 2 0.95  rej 3 0.55  zero 0.91 0.97 | CD1 0.34 (3.90)  rej 2 0.96  rej 3 0.64
+      AP 4+4: seq 0.93 (3.04)  bic1 0.00 (0.00)  bic2 0.98 (2.96)  bic3 0.00 (0.01) | scaled: seq 0.93 (3.08)  bic1 1.00 (3.00)  bic2 1.00 (3.00)  bic3 0.99 (3.00)
+      AP 5+3: seq 0.07 (1.44)  bic1 0.00 (0.06)  bic2 0.00 (1.20)  bic3 0.00 (0.64) | scaled: seq 0.05 (1.85)  bic1 0.00 (1.14)  bic2 0.00 (1.80)  bic3 0.00 (1.28)
+      AP 5+5: seq 0.05 (2.00)  bic1 0.00 (0.00)  bic2 0.01 (1.52)  bic3 0.00 (0.06) | scaled: seq 0.07 (2.17)  bic1 0.00 (2.00)  bic2 0.07 (2.10)  bic3 0.00 (2.00)
+
+T = 213, sizes: equal, rho = 0.0  (200 panels in each row)
+   c3 0.00, true number 2
+      CD 0.88 (2.12)  rej 2 0.12  rej 3 0.00  zero 0.00 0.52 | CD1 0.88 (2.13)  rej 2 0.12  rej 3 0.02
+      AP 4+4: seq 0.98 (2.02)  bic1 1.00 (2.00)  bic2 0.97 (2.02)  bic3 1.00 (2.00) | scaled: seq 0.98 (2.02)  bic1 1.00 (2.00)  bic2 0.97 (2.03)  bic3 1.00 (2.00)
+      AP 5+3: seq 0.93 (2.08)  bic1 1.00 (2.00)  bic2 1.00 (2.00)  bic3 1.00 (2.00) | scaled: seq 0.91 (2.09)  bic1 1.00 (2.00)  bic2 1.00 (2.00)  bic3 1.00 (2.00)
+      AP 5+5: seq 0.94 (2.08)  bic1 0.99 (1.98)  bic2 0.92 (2.09)  bic3 1.00 (2.00) | scaled: seq 0.93 (2.09)  bic1 1.00 (2.00)  bic2 0.92 (2.09)  bic3 1.00 (2.00)
+   c3 1.00, true number 3
+      CD 0.89 (3.11)  rej 2 1.00  rej 3 0.11  zero 0.10 0.43 | CD1 0.89 (3.13)  rej 2 1.00  rej 3 0.11
+      AP 4+4: seq 0.97 (3.02)  bic1 0.96 (2.96)  bic2 0.99 (3.00)  bic3 0.82 (2.82) | scaled: seq 0.96 (3.00)  bic1 0.91 (2.91)  bic2 0.99 (2.99)  bic3 0.58 (2.58)
+      AP 5+3: seq 0.07 (2.00)  bic1 0.00 (1.12)  bic2 0.00 (1.92)  bic3 0.00 (1.39) | scaled: seq 0.10 (1.85)  bic1 0.00 (1.06)  bic2 0.00 (1.75)  bic3 0.00 (1.16)
+      AP 5+5: seq 0.07 (2.11)  bic1 0.00 (1.97)  bic2 0.08 (2.11)  bic3 0.00 (2.00) | scaled: seq 0.10 (2.14)  bic1 0.00 (2.00)  bic2 0.06 (2.06)  bic3 0.00 (2.00)
+
+T = 213, sizes: equal, rho = 0.6  (200 panels in each row)
+   c3 0.00, true number 2
+      CD 0.00 (4.14)  rej 2 1.00  rej 3 1.00  zero 0.09 0.61 | CD1 0.00 (4.14)  rej 2 1.00  rej 3 1.00
+      AP 4+4: seq 0.00 (3.71)  bic1 0.00 (3.00)  bic2 0.00 (3.00)  bic3 0.45 (2.55) | scaled: seq 0.03 (3.35)  bic1 0.60 (2.40)  bic2 0.01 (3.00)  bic3 0.99 (2.01)
+      AP 5+3: seq 0.95 (2.05)  bic1 1.00 (2.00)  bic2 1.00 (2.00)  bic3 1.00 (2.00) | scaled: seq 0.95 (2.04)  bic1 1.00 (2.00)  bic2 1.00 (2.00)  bic3 1.00 (2.00)
+      AP 5+5: seq 0.94 (2.07)  bic1 1.00 (2.00)  bic2 0.94 (2.06)  bic3 1.00 (2.00) | scaled: seq 0.94 (2.09)  bic1 1.00 (2.00)  bic2 0.98 (2.02)  bic3 1.00 (2.00)
+   c3 1.00, true number 3
+      CD 0.00 (4.99)  rej 2 1.00  rej 3 1.00  zero 0.92 1.00 | CD1 0.00 (4.99)  rej 2 1.00  rej 3 1.00
+      AP 4+4: seq 0.86 (3.14)  bic1 1.00 (3.00)  bic2 1.00 (3.00)  bic3 1.00 (3.00) | scaled: seq 0.94 (3.06)  bic1 1.00 (3.00)  bic2 1.00 (3.00)  bic3 0.97 (2.97)
+      AP 5+3: seq 0.15 (2.13)  bic1 0.00 (1.42)  bic2 0.00 (1.98)  bic3 0.00 (1.69) | scaled: seq 0.08 (1.89)  bic1 0.00 (1.10)  bic2 0.00 (1.77)  bic3 0.00 (1.28)
+      AP 5+5: seq 0.17 (2.21)  bic1 0.00 (1.94)  bic2 0.10 (2.12)  bic3 0.00 (2.00) | scaled: seq 0.09 (2.10)  bic1 0.00 (2.00)  bic2 0.07 (2.09)  bic3 0.00 (2.00)
+
