@@ -1,0 +1,502 @@
+% How Many Factors Move Interest Rates at FOMC Announcements? Applied project for ECN 593, W. P. Carey School of Business,
+% Arizona State University, December 2026.
+% Build, from inside paper/:  pdflatex ECN_593_Applied_Project_Mehmet_Tugsuz.tex   (run it twice)
+% Figure: figures/fig1_number_of_series.png, a copy of results/ecn593_2026-12-08/fig_number_of_series.png (code/ecn593_figure_v3.py).
+%
+% SOURCES. Every number has a source file under results/ecn593_2026-12-06/ (short name E/). Lines that start with "% SRC" name it.
+% The tables between the lines "%%BEGIN:name" and "%%END:name" are written by code/ecn593_paper_tables_v3.py from the csv files in E/.
+% Run from inside code/:  python3 ecn593_paper_tables_v3.py   It fills the tables, checks every number in the text against E/
+% and writes paper/sources.md. Do not edit the tables by hand; edit the script.
+% METHOD STATEMENTS. Lines that start with "% AP10", "% ADP18", "% CD97", "% GSS05", "% SW21" give the place in the paper for a statement
+% about a method.
+%   AP10  = Ahn and Perez (2010), Journal of Empirical Finance 17(4), 783-802.
+%   ADP18 = Ahn, Dieckmann and Perez (2018), Review of Financial Economics 36(4), 321-347.
+%   CD97  = Cragg and Donald (1997), Journal of Econometrics 76, 223-250.
+%   GSS05 = Gurkaynak, Sack and Swanson (2005), International Journal of Central Banking 1(1), 55-93 (read: working paper of Nov 2004).
+%   SW21  = Swanson (2021), Journal of Monetary Economics 118, 32-53.
+% Lines that start with "% MINE" mark a derivation or a reading that is mine and is not stated in these words in a paper.
+%
+% NOTATION. m is the number of all factors of one panel. r is the rank of the cross-covariance matrix of two groups of series, which is
+% the number of factors of one group that are correlated with the other group (r <= m).
+% m_0 and r_0 are values under test (GSS05 write m_0, SW21 writes k_0, AP10 write L). k is never a number of factors in this paper.
+% P and Q are the sizes of the two groups of series (the letters of AP10). A p-value is written with a small p.
+% Layout: 12 pt, one-inch margins, centred section headings in small capitals, italic subsection headings. No em or en dashes anywhere.
+\documentclass[12pt]{article}
+% The next two lines put real word spaces and unicode names into the PDF, so that text copied from it keeps its spaces.
+\IfFileExists{glyphtounicode.tex}{\input{glyphtounicode}\pdfgentounicode=1}{}
+\ifdefined\pdfinterwordspaceon\pdfinterwordspaceon\fi
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\IfFileExists{tgtermes.sty}{\usepackage{tgtermes}}{}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage[font=normalsize,labelfont=sc,labelsep=period,skip=7pt]{caption}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={How Many Factors Move Interest Rates at FOMC Announcements?}, pdfauthor={Mehmet Tugsuz}}
+\urlstyle{same}
+\pagestyle{plain}
+\setlength{\parindent}{1.4em}
+\setlength{\parskip}{0pt}
+\widowpenalty=10000
+\clubpenalty=10000
+\setlength{\textfloatsep}{14pt plus 4pt minus 3pt}
+\setlength{\floatsep}{14pt plus 3pt minus 2pt}
+\setlength{\intextsep}{14pt plus 3pt minus 2pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 3pt}
+\titleformat{\section}{\normalfont\normalsize\centering\scshape}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{18pt plus 4pt minus 2pt}{8pt plus 2pt}
+\titleformat{\subsection}{\normalfont\normalsize\itshape}{\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{12pt plus 3pt minus 2pt}{5pt plus 1pt}
+\renewcommand{\thesubsection}{\thesection.\arabic{subsection}}
+\newcommand{\notes}[1]{\par\vspace{5pt}\begin{minipage}{\linewidth}\footnotesize\setlength{\parindent}{0pt}\emph{Notes:} #1\end{minipage}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\E}{\mathrm{E}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\rank}{\mathrm{rank}}
+\newcommand{\vech}{\mathrm{vech}}
+
+\begin{document}
+
+\begin{center}
+{\Large How Many Factors Move Interest Rates at FOMC Announcements?}\\[5pt]
+{\large The Cragg and Donald Test and the GMM Estimator of Ahn and Perez (2010)}\\[11pt]
+\textsc{Mehmet Tugsuz}\footnote{Applied project for ECN 593, W.\ P.\ Carey School of Business, Arizona State University.}\\[2pt]
+December 2026
+\end{center}
+
+% SRC abstract: 42 percent and 10 to 14 percent: E/simulation.csv, row (data, rho 0.3, c3 0). Three of seven samples: E/cd_test.csv.
+\begin{center}
+\begin{minipage}{0.9\textwidth}
+\small\setlength{\parindent}{0pt}
+Swanson (2021) finds three factors in the changes of eight interest rates around announcements of the Federal Open Market Committee (FOMC). His test follows Cragg and Donald (1997) and assumes that the noise is uncorrelated across the rates. I apply the GMM estimator of Ahn and Perez (2010) to the same eight rates, rebuilt from public data, and compare the two methods by their assumptions. On Swanson's announcement dates both methods give three factors. They differ in three ways. First, the test of Swanson needs a numerical search, and on this panel the search has several local minima. Second, its answer rises to four in three of seven samples, and both methods count more factors when neighboring rates are added to the panel. Third, in artificial panels with correlated noise of neighboring rates the test finds too many factors in 42 percent of the panels, and the estimator of Ahn and Perez in 10 to 15 percent. A version of their estimator that splits the rates by market is not affected by such noise. It finds two factors in the futures that are correlated with the Treasury yields, but it has little power for a weak third factor.
+
+\vspace{4pt}
+\textsc{Keywords:} number of factors, rank test, GMM, monetary policy announcements, high-frequency data.
+\end{minipage}
+\end{center}
+
+\section{Introduction}
+An announcement of the FOMC moves the whole yield curve within minutes. How many separate pieces of news does it carry? G\"urkaynak, Sack and Swanson (2005), GSS below, answer two: a surprise in the current policy rate and a surprise in its expected path. Swanson (2021) answers three: the federal funds rate, forward guidance and large-scale asset purchases (LSAPs). In both papers this number is the first step. It decides how many policy shocks can be identified, and later work uses these shocks.
+
+% GSS05 Section 3 (the test and Table 2). SW21 Section 2, the paragraph on the choice of contracts and footnote 8.
+Both papers find the number with the same test, which follows Cragg and Donald (1997). I call it the test of the literature. The test asks whether the covariance matrix of the rate changes is the sum of two parts: a part with a few factors, and noise that is uncorrelated across the rates. This assumption on the noise carries the test. Any co-movement that the factors under test do not explain counts as evidence for one more factor. Swanson (2021, Section 2) names the weak spot himself. Futures contracts that overlap are highly correlated for technical reasons, and in a factor model they would show up as a common factor. So he uses only some of the contracts.
+
+% AP10 Section 1 (small N, large T; closed form).
+Ahn and Perez (2010) propose a different estimator for the same kind of data, with few series and many periods. It splits the series into two groups and estimates the rank of the covariance matrix between the groups by GMM. It has a closed form. And for one fixed split it needs uncorrelated noise only between the two groups, not inside a group. A natural fixed split is the split by market, with the futures in one group and the Treasury yields in the other. This paper asks two questions. What does this estimator give on Swanson's data? And can it resolve a puzzle that the Cragg and Donald test cannot, for example through robustness to weak factors?
+
+I do three things. I rebuild Swanson's panel of eight rates from a public data set and run both methods on it, on his announcement dates and on six other samples. I repeat the comparison when more rates are added to the panel. And I run both methods on artificial panels with a known number of factors, with a third factor of several sizes and with noise that neighboring rates share.
+
+% SRC E/cd_test.csv, E/cd_search.csv, E/ahn_perez.csv, E/number_of_series.csv, E/simulation.csv (the numbers are repeated in Sections 4 to 6).
+There are four results. First, on Swanson's dates the two methods agree: three factors. Second, the test of the literature is the less stable one. Its search has local minima. For the test of two factors the usual starting point stops at 36.0, while the smallest value is 30.4, and only 14 percent of the starting points reach it. And its estimate is four, not three, in three of seven samples. Third, both methods count four or five factors when neighboring rates are added to the panel. In artificial panels correlated noise of neighbors has this effect, and it hurts the test of the literature more. With a moderate correlation it finds too many factors in 42 percent of the panels, against 10 to 15 percent for Ahn and Perez. The split by market stays right in 89 to 95 percent of the panels. Fourth, the split by market finds two factors in Swanson's futures that are correlated with the Treasury yields, and three under the sequential test when futures with a longer horizon are added. But it finds a weak third factor in only 4 to 17 percent of the artificial panels. So the answer to the second question has two parts. The estimator of Ahn and Perez helps with the puzzle of overlapping contracts, and it removes the search. It does not help with weak factors.
+
+The paper builds on Tugsuz (2026), which applies the split by market to scheduled FOMC statements and to releases of minutes. The comparison with the test of Swanson is new, and so are all results reported here. Section 2 sets out the two methods and their assumptions. Section 3 describes the data. Section 4 has the results on Swanson's panel, Section 5 the results with more series, and Section 6 the artificial panels. Section 7 concludes.
+
+\section{The Model and the Two Methods}
+\subsection{The model}
+Let $x_t$ be the $N \times 1$ vector of the changes of $N$ interest rates in a short window around announcement $t$, for $t = 1, \dots, T$. The factor model is
+\begin{equation}
+x_t = \alpha + \Lambda f_t + e_t . \label{eq:model}
+\end{equation}
+Here $f_t$ is the $m \times 1$ vector of factors, with mean zero and covariance matrix $I_m$. $\Lambda$ is the $N \times m$ matrix of loadings, with rank $m$. And $e_t$ is noise with mean zero that is uncorrelated with $f_t$. Then
+\begin{equation}
+\Sigma = \Cov(x_t) = \Lambda \Lambda' + \Omega , \qquad \Omega = \Cov(e_t) . \label{eq:sigma}
+\end{equation}
+The object of interest is $m$, the number of factors. I write $m_0$ for a value under test (GSS write $m_0$, Swanson writes $k_0$). The number of series is small here, between 5 and 16, and $T$ is about 200. Both methods treat $N$ as fixed and let $T$ grow.
+
+\subsection{The test of the rates literature}
+% GSS05 Section 3: X = F Lambda + eta with white noise; the distance between Cov(X) and the covariance matrices of all factor models with m_0 factors;
+%       chi-squared with (n - m_0)(n - m_0 + 1)/2 - n degrees of freedom. SW21 Section 2 and Table 2 (the same test, k_0).
+% CD97 Section 4.2: Sigma = Lambda Lambda' + Psi, Psi = diag; sqrt(N)(vech Sigma_hat - vech Sigma) -> N(0, V); V from fourth moments; minimum distance.
+GSS (2005) and Swanson (2021) assume that $\Omega$ is diagonal, $\Omega = \Psi = \mathrm{diag}(\psi_1, \dots, \psi_N)$. The null hypothesis $m = m_0$ then says that $\Sigma = \Lambda \Lambda' + \Psi$ for some $N \times m_0$ matrix $\Lambda$. Cragg and Donald (1997, Section 4.2) treat this as a question about the rank of $\Sigma - \Psi$ and propose a minimum distance test. Let $s = \vech(\hat\Sigma)$ hold the distinct elements of the sample covariance matrix, let $\sigma(\Lambda, \Psi) = \vech(\Lambda\Lambda' + \Psi)$, and let $\hat V$ be the sample covariance matrix of $\vech\big((x_t - \bar x)(x_t - \bar x)'\big)$. The statistic is
+\begin{equation}
+W(m_0) = T \min_{\Lambda,\; \Psi \geq 0} \big[ s - \sigma(\Lambda, \Psi) \big]' \, \hat V^{-1} \big[ s - \sigma(\Lambda, \Psi) \big] . \label{eq:W}
+\end{equation}
+Under the null it is asymptotically chi-squared with
+\begin{equation}
+\nu(m_0) = \tfrac{1}{2}(N - m_0)(N - m_0 + 1) - N \label{eq:df}
+\end{equation}
+degrees of freedom. With $N = 8$ these are 28, 20, 13, 7 and 2 for $m_0 = 0, \dots, 4$, so the test can check up to four factors. The estimate is the smallest $m_0$ that is not rejected. Because $\hat V$ uses fourth moments, the test does not assume normal data.
+
+% ADP18 footnote 6 (p. 346): the Cragg and Donald method needs weaker distributional assumptions, but, with reference to Donald, Fortuna and
+%       Pipiras (2005), it is hard to compute and may fail to locate a solution because it needs nonlinear optimization.
+% MINE: the bound Psi >= 0. GSS05 and SW21 do not say how they search or whether they bound the noise variances. I impose the bound because a
+%       factor model has noise variances that are not negative, and I report the value without the bound as well.
+Three features of this test matter below. First, the minimum in \eqref{eq:W} has no closed form. It is a nonlinear least squares problem in $N m_0 + N$ parameters and must be searched from starting values. Ahn, Dieckmann and Perez (2018, footnote 6) note, with reference to Donald, Fortuna and Pipiras (2005), that this approach is hard to compute and may fail to locate a solution. Second, a noise variance cannot be negative, so the minimum can lie on the boundary, with a fitted noise variance of zero. The chi-squared limit is derived for noise variances that are positive, so I read a zero as a warning sign. Third, $\hat V$ has $N(N+1)/2$ rows, 36 at $N = 8$ and 78 at $N = 12$, and it is estimated from about 200 events.
+
+\subsection{The estimator of Ahn and Perez}
+% AP10 Section 2: model (1) and Assumptions A to E; C2: cov(eps_it, eps_jt) = 0 for all i != j (exact factor model).
+% AP10 Section 3: the partition, the moment conditions, Proposition 1 (J goes to infinity for L below the true number; chi-squared with
+%       (P - L)(Q - L) degrees of freedom at the true number); Section 3.2: Assumption D*, min[rank(B_z), rank(B_g)] = L* <= L_o, and
+%       Proposition 2: with a given partition the method finds L*, the factors that load on both groups; many random partitions and the most
+%       frequent estimate (highest frequency estimator) are the treatment.
+Ahn and Perez (2010) also start from model \eqref{eq:model}, and in their main case they also assume that the noise is uncorrelated across the series (their Assumption C2). The idea is different. Split the series into two groups, $g_t$ with $P$ series and $z_t$ with $Q$ series. If the noise of group one is uncorrelated with the noise of group two, the covariance matrix between the groups contains no noise:
+\begin{equation}
+\Cov(g_t, z_t) = \Lambda_g \Lambda_z' , \label{eq:cross}
+\end{equation}
+where $\Lambda_g$ and $\Lambda_z$ are the loadings of the two groups. Let $r$ be the rank of this matrix. It is the number of factors of group one that are correlated with group two, and $r \leq m$. If every factor loads on both groups, with loadings of full rank in each group, then $r = m$ (their Assumption D). If not, the method finds only the factors that load on both groups (their Assumption D* and Proposition 2).
+
+To test $r = r_0$, take $r_0$ series of group one as stand-ins for the factors, $w_t$, and call the other $P - r_0$ series of group one $y_t$. If $r = r_0$, the factors can be replaced by the stand-ins, and $y_t = a + S w_t + u_t$, where $u_t$ contains only noise of group one. So $u_t$ is uncorrelated with $z_t$:
+\begin{equation}
+\E\left[ \begin{pmatrix} 1 \\ z_t \end{pmatrix} \otimes \big( y_t - a - S\, w_t \big) \right] = 0 . \label{eq:moments}
+\end{equation}
+These are $(P - r_0)(Q + 1)$ conditions for $(P - r_0)(r_0 + 1)$ parameters. The $J$ statistic of the GMM estimator tests the $(P - r_0)(Q - r_0)$ conditions that are left over. It is asymptotically chi-squared with that many degrees of freedom when $r = r_0$, and it goes to infinity when $r > r_0$ (their Proposition 1). The system is linear in the parameters, so $J(r_0)$ has a closed form. I use two-stage least squares for the first step and the heteroskedasticity-robust weighting matrix for the second.
+
+% AP10 Section 5.1 (p. 790): the level 0.05 sqrt(500/T). Section 3.2 and Appendix B: the criteria. MINE: base 10 for the "log" of BIC2 (the paper
+%       does not name the base); the same reading as in the term paper.
+Ahn and Perez turn $J$ into estimators in two ways. The sequential test takes the smallest $r_0$ that is not rejected at the level $0.05\sqrt{500/T}$, which is 0.077 for $T = 213$. The selection criteria minimize $J(r_0)/f(T) - g(r_0)$ over $r_0$, with $f(T) = \ln T$ and $g(r_0) = (P - r_0)(Q - r_0)$ for BIC1, $f(T) = \log_{10} T$ and the same $g$ for BIC2 (base 10 is my reading of their paper), and $f(T) = \ln T$ and $g(r_0) = (P - r_0)(Q + 1)$ for BIC3. The criteria can find at most $\min(P, Q) - 1$ factors. The sequential test can also report that every value was rejected.
+
+I use the estimator in two versions.
+
+\textit{One panel.} The series are split at random into two halves, the estimate is computed for each split, and the most frequent value is taken. This is the highest frequency estimator of their paper. With $N = 8$ both groups have four series, so the criteria can find at most three factors. Every pair of series is separated by some split. So this version needs uncorrelated noise for all pairs, which is the assumption of the test of the literature.
+
+% MINE: for one fixed split the moment conditions (6) use only the zero correlation between the noise of group one (in u_t) and the noise of
+%       group two (in z_t). AP10 state C2 for all pairs; they say in Section 2 that C2 is not required for the test of Section 4 with observed
+%       candidate factors. CD97 footnote 12: the rank of the covariance between nonoverlapping subvectors (Gill and Lewbel 1992) is a lower
+%       bound for the number of factors.
+\textit{Two markets.} Group one holds the futures and group two the Treasury yields. The split is fixed, and only the choice of the stand-ins among the futures varies. Condition \eqref{eq:cross} now needs only that the noise of a futures rate is uncorrelated with the noise of a Treasury yield. Noise that neighboring futures share, or neighboring yields, does no harm, because $u_t$ in \eqref{eq:moments} contains only noise of group one and $z_t$ only noise of group two. The price is that this version finds $r$, the number of factors of the futures that are correlated with the Treasury yields, and not $m$. Cragg and Donald (1997, footnote 12) make this point about Gill and Lewbel (1992), who test the rank of the covariance between two subvectors. Such a rank is a lower bound for the number of factors. Tugsuz (2026) uses this version.
+
+\begin{table}[t]
+\centering
+\caption{The two methods}
+\label{tab:methods}
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}L{3.0cm}YY@{}}
+\toprule
+ & Test of the literature & Ahn and Perez (2010) \\
+\midrule
+Object & Covariance matrix of the panel, $\Sigma = \Lambda\Lambda' + \Psi$ & Covariance matrix between two groups of series, $\Lambda_g \Lambda_z'$ \\
+\addlinespace[2pt]
+Noise & Uncorrelated across all series & One fixed split: uncorrelated between the two groups, free inside a group. Random splits: uncorrelated across all series \\
+\addlinespace[2pt]
+What it finds & $m$, all factors of the panel & One fixed split: $r \leq m$, the factors of one group that are correlated with the other. Random splits: $m$ \\
+\addlinespace[2pt]
+Computation & Nonlinear search for the minimum distance & Closed form (linear GMM) \\
+\addlinespace[2pt]
+Weighting matrix & $N(N+1)/2$ rows: 36 at $N = 8$ & $(P - r_0)(Q + 1)$ rows: at most 20 at $N = 8$ \\
+\addlinespace[2pt]
+Largest number at $N = 8$ & Four & Three for the criteria; the sequential test can report more than three \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Table~\ref{tab:methods} puts the two methods side by side. The assumptions say where to expect differences. Noise that neighboring rates share breaks the assumption of the test of the literature and of the one-panel version of Ahn and Perez. Both should then find too many factors, and the split by market should not. Events of very different size make the weighting matrices hard to estimate, and the test of the literature has the larger matrix. And a weak factor can be missed by both. Sections 4 to 6 check these points.
+
+\section{Data}
+% SW21 Section 2: 241 announcements, July 1991 to June 2019, eight series, 30-minute windows, data from staff at the Federal Reserve Board.
+% SRC E/panel.txt (dates, T, R squared, periods).
+\textit{Swanson's panel.} Swanson (2021) uses 241 FOMC announcements from July 1991 to June 2019. For each announcement he takes the changes of eight rates in a 30-minute window. Two are federal funds futures rates, which measure the expected policy rate after the current and after the next meeting (MP1 and MP2 below). Three are the second, third and fourth Eurodollar futures contracts (ED2, ED3, ED4). And three are the Treasury yields of 2, 5 and 10 years. All five futures expire within about one year. His data come from staff at the Federal Reserve Board and are not public. A spreadsheet on his website holds the 241 dates and his three estimated factors.
+
+\textit{The public data.} The United States Monetary Policy Event-Study Database (USMPD) of Acosta et al.\ (2025) is public. It has the same eight series, in 30-minute windows, for every FOMC statement since February 1994, with a flag for unscheduled announcements. Of Swanson's 241 dates, 213 are in USMPD, 9 of them unscheduled. The 28 dates of 1991 to 1993 are missing. So my main sample has $T = 213$.
+
+How close is USMPD to Swanson's data? His factors are linear combinations of his eight series. A regression of each of his factors on his own series would have an $R^2$ of one. On the eight USMPD series the $R^2$ is 0.947 for the federal funds rate factor, 0.941 for the forward guidance factor and 0.834 for the LSAP factor. So USMPD is close to his data, but it is not his data. The largest gaps are on unscheduled dates, above all 22 January 2008, and in 2013 and 2015.
+
+% MINE: both statistics are invariant to the scale of a single series (algebra: the moments and their weighting matrix rescale together).
+% GSS05 Section 3: the five futures have one year or less to expiration. MINE: the sixth and eighth Eurodollar contract (Section 5) expire in
+%       about one and a half and two years; this follows from the quarterly cycle of the contracts.
+\textit{Samples.} Besides the main sample I use six others. Four are parts of the main sample: the main sample without 18 March 2009, the date that Swanson checks; its scheduled meetings only ($T = 204$); its dates before 2009 ($T = 129$) and from 2009 on ($T = 84$). Two are larger: all USMPD statements to September 2026 without 17 September 2001, the date that Swanson leaves out ($T = 278$); and the scheduled ones among them ($T = 261$). Section 5 adds more series from USMPD: other Eurodollar and federal funds futures and the Treasury yields of 3 months and 30 years. The series are used as they are. Neither statistic changes when a series is multiplied by a constant. All computations are in Python.\footnote{The code and the result files are at \url{https://github.com/tugsuz/fomc-rate-factors}. A project page with moving figures is at \url{https://tugsuz.github.io/fomc-rate-factors/}.}
+
+\section{Results on Swanson's Panel}
+\subsection{The test of the literature}
+\begin{table}[t]
+\centering
+\caption{The test of the literature on Swanson's eight series}
+\label{tab:cd}
+\footnotesize
+%%BEGIN:cd
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrcccccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{$m_0 = 2$} & \multicolumn{2}{c}{$m_0 = 3$} & \multicolumn{2}{c}{Estimate} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Sample & $T$ & $W$ & $p$ & $W$ & $p$ & 5 percent & First start \\
+\midrule
+Swanson (2021), his data & 241 & 28.5 & 0.008 & 11.7 & 0.111 & 3 & \\
+\addlinespace[3pt]
+Main sample: his dates in USMPD & 213 & 30.4 & 0.004 & 12.5 & 0.084 & 3 & 3 \\
+Main sample without 18 March 2009 & 212 & 38.9 & $<$0.001 & 13.5 & 0.060 & 3 & 3 \\
+Main sample, scheduled meetings only & 204 & 35.9 & 0.001 & 14.7 & 0.040 & 4 & 4 \\
+February 1994 to December 2008 & 129 & 29.0 & 0.006 & 10.1 & 0.182 & 3 & 4 \\
+January 2009 to June 2019 & 84 & 28.2 & 0.008 & 12.0 & 0.099 & 3 & 4 \\
+All statements to September 2026 & 278 & 38.1 & $<$0.001 & 15.3 & 0.032 & 4 & 4 \\
+All scheduled statements to September 2026 & 261 & 42.9 & $<$0.001 & 19.0 & 0.008 & 4 & $>4$ \\
+\bottomrule
+\end{tabular*}
+%%END:cd
+\notes{$W$ is the statistic \eqref{eq:W}, with 13 degrees of freedom for $m_0 = 2$ and 7 for $m_0 = 3$. Estimate: the smallest $m_0$ that is not rejected at 5 percent. First start: the same when the search uses only the first starting point, the principal components. The first row is Table 2 of Swanson (2021).}
+\end{table}
+
+% SRC E/cd_test.csv (series = Swanson's eight series, not scaled). SW21 Table 2: W = 92.8, 56.8, 28.5, 11.7; p = 0.008 and 0.111 for two and three.
+% SW21 Section 2, footnote on 18 March 2009; Section 3: the LSAP factor is small before 2009 but not identically zero.
+Table~\ref{tab:cd} has the results. On the main sample the test rejects two factors ($W = 30.4$, $p = 0.004$) and does not reject three ($W = 12.5$, $p = 0.084$). Swanson reports 28.5 ($p = 0.008$) and 11.7 ($p = 0.111$) on his data. So the public data give his result: three factors. As in his paper, the answer does not depend on 18 March 2009. It also holds in both halves of the sample. Before 2009, when there were no asset purchases, two factors are rejected as well ($W = 29.0$, $p = 0.006$). Swanson notes that his LSAP factor is small before 2009 but not zero. The two halves have only 129 and 84 events for the 36 variances and covariances of eight series, so their results are less reliable than those of the full sample.
+
+The estimate is not three in every sample. It is four when the unscheduled announcements are left out ($p = 0.040$ for three factors), when all statements to 2026 are used ($p = 0.032$), and for the scheduled statements to 2026 ($p = 0.008$). These are differences in the estimate, not tested differences between samples. But they show that three against four hangs on $p$-values close to 5 percent.
+
+\begin{table}[t]
+\centering
+\caption{The search for the minimum on the main sample}
+\label{tab:search}
+\footnotesize
+%%BEGIN:search
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}cccccc@{}}
+\toprule
+$m_0$ & $W$ & First start & Share & Zero variances & Without bound \\
+\midrule
+1 & 61.5 & 62.9 & 0.42 & 3 & 58.8 \\
+2 & 30.4 & 36.0 & 0.14 & 1 & 29.8 \\
+3 & 12.5 & 12.5 & 0.86 & 0 & 11.1 \\
+4 & 1.7 & 1.7 & 0.52 & 3 & 1.1 \\
+\bottomrule
+\end{tabular*}
+%%END:search
+\notes{Main sample, eight series, $T = 213$. $W$: the smallest value found, with noise variances that are not negative. First start: the value from the first starting point, the principal components. Share: the share of 200 starting points that end at $W$. Zero variances: the number of series with a fitted noise variance below 0.001 of the variance of the series. Without bound: the smallest value when noise variances may be negative.}
+\end{table}
+
+% SRC E/cd_search.txt (200 starting points), E/cd_test.csv (first start, zero variances, without bound; estimate_first_start by sample).
+\textit{The search.} The statistic is a minimum, and Table~\ref{tab:search} shows that the minimum is hard to find. For the test of two factors the first starting point ends at 36.0. The smallest value that I find is 30.4. Of 200 starting points, 14 percent reach it and 60 percent end at 36.0. I found 30.4 reliably only with a second search that first drops the bound on the noise variances. I cannot prove that 30.4 is the global minimum; it is the smallest value over all searches. On the main sample the decision is the same with 36.0. On three other samples it is not: with the first starting point alone the estimate is one factor higher (last column of Table~\ref{tab:cd}). This is the difficulty that Ahn, Dieckmann and Perez (2018) warn of.
+
+\textit{The boundary.} At the minima for one, two and four factors on the main sample, between one and three fitted noise variances are zero. At the minimum for three factors none is zero. So the model that the test selects has a regular solution, and the smaller models that it rejects sit on the boundary.
+
+\subsection{Ahn and Perez in one panel}
+\begin{table}[t]
+\centering
+\caption{Ahn and Perez (2010) on the main sample}
+\label{tab:ap}
+\footnotesize
+%%BEGIN:ap
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccc@{}}
+\toprule
+\multicolumn{6}{@{}l}{\emph{A. $J$ statistics}} \\
+ & $r_0 = 0$ & $r_0 = 1$ & $r_0 = 2$ & $r_0 = 3$ & $r_0 = 4$ \\
+\midrule
+One panel, 4 and 4 & 61.2 [$<$0.001] & 28.1 [0.001] & 13.5 [0.009] & 1.0 [0.312] &  \\
+Two markets, 5 and 3 & 63.2 [$<$0.001] & 21.6 [0.006] & 2.9 [0.409] &  &  \\
+Two markets, 5 and 5 & 73.9 [$<$0.001] & 41.3 [$<$0.001] & 14.3 [0.112] & 5.1 [0.280] & 1.3 [0.247] \\
+\addlinespace[4pt]
+\multicolumn{6}{@{}l}{\emph{B. Estimates: most frequent value [share]}} \\
+ & Sequential test & BIC1 & BIC2 & BIC3 & \\
+\midrule
+One panel, 4 and 4 & 3 [0.58] & 0 [0.72] & 3 [0.68] & 1 [0.71] & \\
+Two markets, 5 and 3 & 2 [1.00] & 1 [0.80] & 2 [1.00] & 1 [0.80] & \\
+Two markets, 5 and 5 & 2 [0.91] & 0 [1.00] & 2 [1.00] & 1 [0.58] & \\
+\bottomrule
+\end{tabular*}
+%%END:ap
+\notes{Main sample, $T = 213$. Panel A: the median $J$ over 300 random splits (one panel) or 300 random orders of the futures (two markets), and the $p$-value of this median in brackets. Degrees of freedom $(P - r_0)(Q - r_0)$ with $(P, Q) = (4, 4)$, $(5, 3)$ and $(5, 5)$. Two markets: five futures in group one and three or five Treasury yields in group two. Panel B: the most frequent estimate, with its share of the splits or orders in brackets. The five yields are those of 3 months and 2, 5, 10 and 30 years.}
+\end{table}
+
+% SRC E/ahn_perez.txt, main sample, not scaled, part (a): seq {3: 0.58, 2: 0.21, 4: 0.18}; bic2 {3: 0.68, 2: 0.21}; bic1 {0: 0.72}; bic3 {1: 0.71};
+%     share of splits that reject at 5 percent: 0.71 for two factors and 0.09 for three.
+% SRC other samples: E/ahn_perez.csv, design "one panel 4 and 4", not scaled.
+Table~\ref{tab:ap} has the results of Ahn and Perez on the main sample. In one panel, with 300 random splits into four and four series, the sequential test gives three factors in 58 percent of the splits, two in 21 percent and more than three in 18 percent. BIC2 gives three in 68 percent and two in 21 percent. Two factors are rejected at 5 percent in 71 percent of the splits, three factors in 9 percent. So the two methods agree on Swanson's panel. The estimate of Ahn and Perez is three in all seven samples, with shares between 0.32 and 0.61 for the sequential test and between 0.38 and 0.81 for BIC2.
+
+% AP10 Section 5.3 (weak factors): with a weak factor the highest frequency of BIC2 is around 60 percent or less and the second highest is
+%      25 percent or more; BIC1 is the most accurate for strong factors and BIC2 captures weak factors better.
+Two limits show already. Three is the largest number that the criteria can find with eight series, so this version cannot say whether there are three factors or more. And the shares are low. Ahn and Perez (2010, Section 5.3) find in their simulations that a weak factor shows in the shares. The most frequent value of BIC2 then has about 60 percent or less, and the second value 25 percent or more. The shares here, 68 and 21 percent, are close to this pattern. I read this as a sign that the third factor is weak.
+
+BIC1 and BIC3 fail on these data. They give zero and one factor (72 and 71 percent of the splits). I read this as an effect of the size of the events. A few very large events dominate the weighting matrix, and the $J$ statistics are small next to the penalties of these two criteria. The artificial panels of Section 6 support this reading. With two factors and event sizes from the data, BIC1 finds two in none of the 200 panels and BIC3 in 11. When all events are alike, both find two in all 200 panels.
+
+\subsection{Ahn and Perez with a split by market}
+% SRC E/ahn_perez.txt, main sample, not scaled, parts (b) and (c): canonical correlations 0.925 0.309 0.159 and 0.928 0.664 0.195 0.166 0.078;
+%     Cragg and Donald rank test: r0 2: 3.3 (P 0.3497) and 12.0 (P 0.2127). Other samples: E/ahn_perez.csv.
+Now group one holds Swanson's five futures and group two his three Treasury yields. The canonical correlations between the groups are 0.925, 0.309 and 0.159. The $J$ statistic rejects $r = 1$ ($p = 0.006$) and does not reject $r = 2$ ($J = 2.9$ with 3 degrees of freedom, $p = 0.409$). The sequential test and BIC2 give $r = 2$ in all 300 orders of the futures. A rank test of Cragg and Donald (1997) on the same cross-covariance matrix agrees ($p = 0.350$ for rank two). With five yields in group two, adding those of 3 months and 30 years, the answer is again two (91 percent of the orders for the sequential test, all orders for BIC2). In the six other samples the sequential test gives $r = 2$ in five and $r = 3$ in one.
+
+So two factors of Swanson's futures are clearly correlated with the Treasury yields. The third factor of the one-panel tests does not show in the covariance between the two markets. This has two possible reasons. The third factor may load on one market only. Or it loads on both markets but is too weak for this version to find. Section 6 shows that the second reason cannot be ruled out.
+
+\subsection{Where is the third factor?}
+\begin{table}[t]
+\centering
+\caption{All 70 splits of the eight series: share of the tests that reject two factors}
+\label{tab:splits}
+\footnotesize
+%%BEGIN:splits
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{Treasury yields in} & \\
+\cmidrule(lr){3-4}
+ & $T$ & One group & Both groups & Like the data \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{A. Data}} \\
+Main sample & 213 & 0.00 & 0.86 & \\
+Main sample, scheduled meetings only & 204 & 0.15 & 0.81 & \\
+February 1994 to December 2008 & 129 & 0.12 & 0.81 & \\
+January 2009 to June 2019 & 84 & 0.10 & 0.45 & \\
+All statements to September 2026 & 278 & 0.00 & 0.88 & \\
+\addlinespace[4pt]
+\multicolumn{5}{@{}l}{\emph{B. Artificial panels}} \\
+Two factors, uncorrelated noise & 213 & 0.06 & 0.08 & 0.00 \\
+Three factors, the third in both markets & 213 & 0.12 & 0.74 & 0.08 \\
+Two factors, correlated noise of the yields only & 213 & 0.06 & 0.32 & 0.00 \\
+Two factors, correlated noise inside both markets & 213 & 0.20 & 0.70 & 0.03 \\
+\bottomrule
+\end{tabular*}
+%%END:splits
+\notes{Every split of the eight series into four and four, with every choice of two stand-ins: the share of the tests that reject two factors at 5 percent. ``One group'': the three Treasury yields are in the same group (10 splits). ``Both groups'': they are not (60 splits). Panel B: 40 artificial panels for each design of Section 6, with $T = 213$ and event sizes from the data. Like the data: share of these panels with at most 0.05 in the first column and at least 0.80 in the second.}
+\end{table}
+
+% SRC E/ahn_perez_splits.csv (L = 2), E/splits_simulation.csv.
+The one-panel version can be looked at split by split. Table~\ref{tab:splits} does this for all 70 splits of the eight series. On the main sample, two factors are never rejected when the three Treasury yields are in one group. When the yields are in both groups, they are rejected in 86 percent of the tests. The pattern is the same before 2009. It is tempting to read this as proof that the third factor lives inside the Treasury yields. Panel B shows that this reading does not hold. Artificial panels with a third factor that loads on futures and on yields give the same pattern, 0.12 against 0.74 on average. Panels with two factors and correlated noise inside both markets give 0.20 against 0.70. A split with the three yields in one group simply has little power. So the splits show that the third factor is weak. They do not show where it is.
+
+\section{The Number of Series}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_number_of_series.png}
+\caption{The estimated number of factors when series are added}
+\label{fig:series}
+\notes{Main sample. Panel a: one panel. The five futures of GSS (2005), then one series at a time; eight series is the panel of Swanson (2021). The Cragg and Donald test is the test of the literature and is computed up to 12 series. Panel b: two markets, with the futures in group one and five Treasury yields in group two; the Cragg and Donald test there is the rank test of the cross-covariance matrix. An open diamond is drawn one above the largest value that the test can check. The numbers are in Table~\ref{tab:series} in the appendix.}
+\end{figure}
+
+% SRC E/number_of_series.txt and E/number_of_series.csv. SW21 Section 2: overlapping contracts would show up as a common factor.
+Swanson leaves contracts out because overlapping contracts would show up as a factor. What happens when series are added to his panel? Panel a of Figure~\ref{fig:series} starts from the five futures of GSS and adds one series at a time. With the eight series of Swanson both methods give three. Then the estimate rises. The test of the literature gives four with 9, 10 and 12 series and five with 11. The sequential test of Ahn and Perez gives four with 9 to 12 series and five with 13 to 15. Its shares fall to between 0.29 and 0.48, so the answer of the splits is no longer clear. BIC2 rises to four with 10 and 11 series and then drops to one and zero. Like BIC1, it fails in a large panel. The test of the literature is not computed beyond 12 series. Its weighting matrix then has 91 rows or more, and there are 212 events.
+
+An exact factor model with three factors would give three in every panel. The rising estimate is what Swanson's warning predicts, and both one-panel methods show it. I cannot tell from this figure alone whether the added series bring new factors or shared noise. Section 6 shows that shared noise is enough to produce the effect.
+
+Panel b repeats the exercise for the split by market, with five Treasury yields in group two. With the five futures of GSS the answer is two. Then the sixth and the eighth Eurodollar futures contracts are added. They expire in about one and a half and two years. Now the sequential test gives three, in 51 to 86 percent of the orders, and it stays at three up to eleven futures. The third canonical correlation rises from 0.195 to 0.434 with these two futures. The rank test of Cragg and Donald stays at two for every number of futures, with $p$-values between 0.08 and 0.21 for rank two. So the split by market does not count more and more factors. It says two or three. The third factor appears only with futures that expire later than one year, and only under the sequential test.
+
+\section{Artificial Panels}
+% SRC design: E/simulation.txt (header): ten series, T = 213, loadings from the first three principal components (shares 0.659, 0.184, 0.064).
+The data cannot say which method is right. In artificial panels the right answer is known. I fit a model with three factors to ten series, Swanson's five futures and five Treasury yields, on the main sample. The loadings come from the first three principal components, which hold 65.9, 18.4 and 6.4 percent of the variance, and the noise variances from the rest. I vary three things. The loadings of the third factor are multiplied by $c_3$: $c_3 = 0$ gives two factors and $c_3 = 1$ a third factor as in the data. The noise of two series of the same market has the correlation $\rho^{|i-j|}$, where $i$ and $j$ are their places along the maturities; $\rho = 0$ is the model of the literature. The noise of the two markets is always uncorrelated. And the events are either all alike or get a size drawn from the data. Each cell has 200 panels with $T = 213$, so a share has a standard error of at most 0.035. The one-panel methods use Swanson's eight series.
+
+\begin{table}[t]
+\centering
+\caption{Artificial panels: share of panels with the true number of factors}
+\label{tab:sim}
+\footnotesize
+%%BEGIN:sim
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccccccc@{}}
+\toprule
+ & & & & \multicolumn{2}{c}{CD} & \multicolumn{2}{c}{AP 4+4} & \multicolumn{2}{c}{Split by market} \\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(l){9-10}
+Event sizes & $\rho$ & $c_3$ & True & Correct & Rejects two & Seq. & BIC2 & AP 5+3 & AP 5+5 \\
+\midrule
+data & 0 & 0 & 2 & 0.94 & 0.01 & 0.99 & 0.96 & 0.91 & 0.92 \\
+data & 0 & 0.25 & 3 & 0.03 & 0.04 & 0.00 & 0.01 & 0.11 & 0.05 \\
+data & 0 & 0.5 & 3 & 0.22 & 0.23 & 0.08 & 0.12 & 0.08 & 0.07 \\
+data & 0 & 1 & 3 & 0.58 & 0.59 & 0.82 & 0.83 & 0.04 & 0.08 \\
+\addlinespace[2pt]
+data & 0.3 & 0 & 2 & 0.56 & 0.42 & 0.90 & 0.81 & 0.89 & 0.93 \\
+data & 0.3 & 0.5 & 3 & 0.53 & 0.57 & 0.39 & 0.51 & 0.08 & 0.06 \\
+data & 0.3 & 1 & 3 & 0.68 & 0.76 & 0.93 & 0.93 & 0.05 & 0.05 \\
+\addlinespace[2pt]
+data & 0.6 & 0 & 2 & 0.13 & 0.87 & 0.22 & 0.15 & 0.93 & 0.91 \\
+data & 0.6 & 0.5 & 3 & 0.55 & 0.91 & 0.86 & 0.93 & 0.07 & 0.08 \\
+data & 0.6 & 1 & 3 & 0.41 & 0.96 & 0.93 & 0.99 & 0.08 & 0.05 \\
+\addlinespace[2pt]
+equal & 0 & 0 & 2 & 0.88 & 0.12 & 0.98 & 0.98 & 0.93 & 0.94 \\
+equal & 0 & 1 & 3 & 0.89 & 1.00 & 0.97 & 1.00 & 0.08 & 0.08 \\
+\addlinespace[2pt]
+equal & 0.6 & 0 & 2 & 0.00 & 1.00 & 0.00 & 0.00 & 0.95 & 0.94 \\
+equal & 0.6 & 1 & 3 & 0.00 & 1.00 & 0.86 & 1.00 & 0.15 & 0.17 \\
+\bottomrule
+\end{tabular*}
+%%END:sim
+\notes{200 panels in each row, $T = 213$. CD: the test of the literature on eight series, estimate at 5 percent. Rejects two: the share of panels in which this test rejects two factors. AP 4+4: Ahn and Perez on the same eight series, most frequent estimate over 30 random splits (the criteria can find at most three). AP 5+3 and AP 5+5: split by market, five futures against three or five Treasury yields, sequential test.}
+\end{table}
+
+% SRC E/simulation.csv (all numbers of this section); zero variances: columns zero_m0_2 and zero_m0_3; first start: CD1_rej_m0_2.
+Table~\ref{tab:sim} has the results. I read five points from it.
+
+\textit{When the model of the literature holds.} With $\rho = 0$ and event sizes from the data, both methods find two factors when there are two (0.94 and 0.99). The test of the literature rejects the true two factors in 1 of the 200 panels, where the level of 5 percent calls for 10. With equal events it rejects them in 24 of 200. So its size is off in both directions. Ahn and Perez count too many factors in at most 5 of 200 panels.
+
+\textit{A weak third factor.} A third factor as in the data is found in 0.58 of the panels by the test of the literature and in 0.82 by Ahn and Perez. At half that size the order turns: 0.22 against 0.08. At a quarter no method finds it in more than 11 percent of the panels. So there is no clear gain for weak factors.
+
+\textit{Noise that neighbors share.} With two factors and $\rho = 0.3$, the test of the literature is right in 0.56 of the panels and finds more than two factors in 0.42. Ahn and Perez with random splits find more than two in 0.10 (sequential test) and 0.15 (BIC2). At $\rho = 0.6$ every one-panel version fails. The split by market is right in 0.89 to 0.95 of the panels at every $\rho$. This is the clearest difference between the methods.
+
+\textit{The split by market and the third factor.} With three factors the split by market gives three in only 0.04 to 0.17 of the panels. It finds the two strong factors and misses the weak one. So the estimate of two in Section 4.3 does not rule out a weak third factor that loads on both markets.
+
+\textit{The search and the boundary.} Even when the model is right, the minimum is often on the boundary. With event sizes from the data, a noise variance is zero in 10 percent of the panels at the true two factors and in 59 percent at the true three. And the search matters. In the row with a third factor as in the data, the test rejects two factors in 0.73 of the panels with the first starting point alone and in 0.59 with the wider search. A weak search rejects more often.
+
+\section{Conclusion}
+This paper compares two ways to count the factors behind interest rate changes at FOMC announcements. One is the Cragg and Donald test that Swanson (2021) uses. The other is the GMM estimator of Ahn and Perez (2010). On Swanson's eight rates and dates the two methods give the same answer. Both count three factors. The shares of the random splits suggest that the third factor is weak.
+
+The methods differ in what stands behind this number. The test of the literature needs a search with local minima, its size is off in artificial panels, and its estimate moves to four in three of seven samples. The estimator of Ahn and Perez has a closed form and keeps its answer in all seven samples. But with eight series three is the largest number it can find, and two of its three criteria, BIC1 and BIC3, fail on these data.
+
+Is the estimator of Ahn and Perez the better tool? For one puzzle, yes. Swanson leaves contracts out because overlapping contracts act like a factor. Shared noise of neighbors does this in the artificial panels, and it hurts the test of the literature most. The split by market is built for this case. It lets the futures share noise among themselves, and the yields too, and it stays right at every level of shared noise that I try. On the data it gives two factors, or three when futures that expire later than one year are added, and it does not grow with the panel. For weak factors the answer is no. The split by market misses a weak third factor, and in one panel neither method is better at every size of the third factor.
+
+One question stays open: is the third factor of Swanson a factor, or noise that neighboring rates share? The eight series cannot decide it. Three limits should be kept in mind. USMPD is not Swanson's data, and my sample has 213 of his 241 dates. The artificial panels follow one design. And I cannot prove that my search finds the global minimum of his statistic. With his own data matrix the first limit would go away.
+
+\section*{References}
+\begingroup
+\setlength{\parskip}{2pt}
+\setlength{\parindent}{0pt}
+\interlinepenalty=10000
+\small
+\newcommand{\rf}{\par\hangindent=1.5em\hangafter=1\noindent}
+\rf \textsc{Acosta, M., A. Ajello, M. Bauer, F. Loria, and S. Miranda-Agrippino} (2025): ``Financial Market Effects of FOMC Communication,'' Federal Reserve Bank of San Francisco Working Paper 2025-30.
+
+\rf \textsc{Ahn, S. C., S. Dieckmann, and M. F. Perez} (2018): ``Is There a Missing Factor? A Canonical Correlation Approach to Factor Models,'' \emph{Review of Financial Economics}, 36(4), 321-347.
+
+\rf \textsc{Ahn, S. C., and M. F. Perez} (2010): ``GMM Estimation of the Number of Latent Factors: With Application to International Stock Markets,'' \emph{Journal of Empirical Finance}, 17(4), 783-802.
+
+\rf \textsc{Cragg, J. G., and S. G. Donald} (1997): ``Inferring the Rank of a Matrix,'' \emph{Journal of Econometrics}, 76, 223-250.
+
+\rf \textsc{Donald, S. G., N. Fortuna, and V. Pipiras} (2005): ``On the Rank Estimation in Symmetric Matrices: The Case of Indefinite Estimators,'' working paper, CEMPRE. Cited from Ahn, Dieckmann and Perez (2018).
+
+\rf \textsc{Gill, L., and A. Lewbel} (1992): ``Testing the Rank and Definiteness of Estimated Matrices with Application to Factor, State-Space and ARMA Models,'' \emph{Journal of the American Statistical Association}, 87, 766-776. Cited from Cragg and Donald (1997).
+
+\rf \textsc{G\"urkaynak, R. S., B. Sack, and E. T. Swanson} (2005): ``Do Actions Speak Louder Than Words? The Response of Asset Prices to Monetary Policy Actions and Statements,'' \emph{International Journal of Central Banking}, 1(1), 55-93.
+
+\rf \textsc{Swanson, E. T.} (2021): ``Measuring the Effects of Federal Reserve Forward Guidance and Asset Purchases on Financial Markets,'' \emph{Journal of Monetary Economics}, 118, 32-53.
+
+\rf \textsc{Tugsuz, M.} (2026): ``Do FOMC Statements Change the Factor Structure of Returns? Evidence from Stock Returns and Interest Rates,'' term paper for ECN 791, Arizona State University,\\ \url{https://tugsuz.github.io/fomc-factor-structure/}.
+
+\endgroup
+
+\appendix
+\section*{Appendix: The Numbers behind Figure 1}
+\begin{table}[H]
+\centering
+\caption{The estimated number of factors when series are added}
+\label{tab:series}
+\footnotesize
+%%BEGIN:series
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}clcccc@{}}
+\toprule
+\multicolumn{6}{@{}l}{\emph{A. One panel}} \\
+Series & Added & CD & Sequential test & BIC2 & Bound \\
+\midrule
+5 & MP1, MP2, ED2, ED3, ED4 & $>2$ & 2 [1.00] & 1 [1.00] & 1 \\
+6 & 2 year yield & $>2$ & 2 [0.67] & 2 [0.88] & 2 \\
+7 & 10 year yield & 3 & 3 [0.57] & 2 [0.72] & 2 \\
+8 & 5 year yield & 3 & 3 [0.61] & 3 [0.68] & 3 \\
+9 & 30 year yield & 4 & 4 [0.48] & 3 [0.43] & 3 \\
+10 & ED6 & 4 & 4 [0.31] & 4 [0.44] & 4 \\
+11 & 3 month yield & 5 & 4 [0.35] & 4 [0.33] & 4 \\
+12 & ED8 & 4 & 4 [0.33] & 1 [0.31] & 5 \\
+13 & ED1 &  & 5 [0.40] & 0 [0.59] & 5 \\
+14 & ED5 &  & 5 [0.36] & 0 [0.81] & 6 \\
+15 & FF4 &  & 5 [0.29] & 0 [0.90] & 6 \\
+16 & ED7 &  & 4 [0.31] & 0 [0.92] & 7 \\
+\addlinespace[4pt]
+\multicolumn{6}{@{}l}{\emph{B. Two markets: futures against five Treasury yields}} \\
+Futures & Added & CD rank & Sequential test & BIC2 & $p$ of rank two \\
+\midrule
+5 & MP1, MP2, ED2, ED3, ED4 & 2 & 2 [0.93] & 2 [1.00] & 0.213 \\
+6 & ED6 & 2 & 3 [0.52] & 2 [1.00] & 0.087 \\
+7 & ED8 & 2 & 3 [0.76] & 3 [0.44] & 0.093 \\
+8 & ED1 & 2 & 3 [0.86] & 1 [0.52] & 0.185 \\
+9 & ED5 & 2 & 3 [0.84] & 1 [0.46] & 0.083 \\
+10 & FF4 & 2 & 3 [0.83] & 0 [0.54] & 0.141 \\
+11 & ED7 & 2 & 3 [0.51] & 1 [0.55] & 0.192 \\
+\bottomrule
+\end{tabular*}
+%%END:series
+\notes{Main sample. Panel A: one panel; the series named in a row is added to the series of the rows above. CD: the test of the literature, the smallest $m_0$ not rejected at 5 percent (``$>2$'': every value that can be tested is rejected); it is computed up to 12 series. Sequential test and BIC2: Ahn and Perez (2010), the most frequent estimate over 300 random splits with its share in brackets. Bound: the largest number that the criteria can find; a sequential estimate one above it means that every value was rejected. Panel B: two markets, the futures of the row and the rows above against five Treasury yields; CD rank: the rank test of the cross-covariance matrix, estimate at 5 percent, with the $p$-value of rank two.}
+\end{table}
+
+\end{document}
