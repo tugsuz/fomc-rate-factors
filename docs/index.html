@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How many factors move interest rates at FOMC announcements?</title>
+<meta name="description" content="Two ways to count the factors behind interest rate changes at FOMC announcements: the Cragg and Donald test of the rates literature and the GMM estimator of Ahn and Perez (2010). Paper, code and moving figures.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>How many factors move interest rates at FOMC announcements?</h1>
+<p class="lede">When the Federal Reserve announces a decision, interest rates of all maturities move within minutes. How many separate pieces of news are behind these moves? The number matters, because it decides how many policy shocks a researcher can identify. This project compares two ways to count them.</p>
+<p class="by">Mehmet Tugsuz. Applied project for the M.S. in Economics (ECN 593), Arizona State University, December 2026.</p>
+<div class="links">
+<a href="Tugsuz_FOMC_rate_factors.pdf">Paper (PDF, 12 pages)</a>
+<a href="https://github.com/tugsuz/fomc-rate-factors">Code and result files</a>
+<a href="https://tugsuz.github.io/fomc-factor-structure/">The term paper before it</a>
+</div>
+
+<h2>The short answer</h2>
+<ul>
+<li>On the announcement dates of Swanson (2021), the two methods give the same number: three factors.</li>
+<li>The test that the literature uses is the less stable of the two. Its search can stop too early, and in three of seven samples it finds four factors.</li>
+<li>Both methods count more factors when rates of neighboring maturities are added to the panel. In artificial data, noise that neighboring rates share has this effect.</li>
+<li>The estimator of Ahn and Perez (2010) has a version that splits the rates by market. Such noise does not affect it. But it has little power for a weak third factor.</li>
+</ul>
+
+<h2>Two ways to count</h2>
+<p>G&uuml;rkaynak, Sack and Swanson (2005) find two factors in the reaction of interest rates to FOMC announcements, and Swanson (2021) finds three. Both papers use a test that follows Cragg and Donald (1997). Ahn and Perez (2010) propose a different estimator for the same kind of data, with few series and many periods.</p>
+<table>
+<tr><th></th><th>The test of the rates literature</th><th>Ahn and Perez (2010)</th></tr>
+<tr><td>What it looks at</td><td>The covariance matrix of all rates in the panel</td><td>The covariance matrix between two groups of rates</td></tr>
+<tr><td>What it assumes about the noise</td><td>Uncorrelated across all rates</td><td>With one fixed split: uncorrelated between the two groups, free inside a group</td></tr>
+<tr><td>How it is computed</td><td>A numerical search for a minimum</td><td>A formula in closed form (GMM)</td></tr>
+<tr><td>What it finds</td><td>All factors of the panel</td><td>With one fixed split: the factors of one group that are correlated with the other group</td></tr>
+</table>
+
+<h2>1. On Swanson's rates both methods count three</h2>
+<p>Swanson (2021) uses 241 announcements from 1991 to 2019 and eight rates: five futures on short rates and the Treasury yields of 2, 5 and 10 years. His data are not public. A public data set, USMPD, has the same eight rates from February 1994. So 213 of his 241 dates can be rebuilt, and they are the main sample here.</p>
+<table>
+<tr><th>The test of the literature</th><th>Two factors</th><th>Three factors</th></tr>
+<tr><td>Swanson (2021), his data, 241 dates</td><td>W = 28.5, p = 0.008</td><td>W = 11.7, p = 0.111</td></tr>
+<tr><td>The same test on the public data, 213 dates</td><td>W = 30.4, p = 0.004</td><td>W = 12.5, p = 0.084</td></tr>
+</table>
+<p>Two factors are rejected and three are not. So the public data give his result. The estimator of Ahn and Perez agrees. Over 300 random splits of the eight rates into two groups, three is the most frequent estimate: in 58 percent of the splits with the sequential test and in 68 percent with the criterion BIC2.</p>
+<p>With the rates split by market, five futures against three Treasury yields, the estimate is two (rank one is rejected with p = 0.006, rank two is not, p = 0.409). This version counts only the factors of the futures that are correlated with the yields, so two here does not contradict three above.</p>
+
+<h2>2. The search behind the usual test can stop too early</h2>
+<p>The test statistic is the minimum of a function, and a computer has to search for it. On this panel the search has several end points. For the test of two factors the usual starting point ends at 36.0. The smallest value is 30.4, and only 14 percent of 200 starting points reach it. On the main sample the decision is the same either way. On three of the six other samples the usual starting point alone gives one factor more. The estimator of Ahn and Perez has a closed form and needs no search.</p>
+<figure>
+<img src="figures/search.png" alt="Four small charts, one for each number of factors under test. Bars show the share of 200 starting points at each end value of the search.">
+<figcaption>Each bar is an end point of the search, and its height is the share of 200 starting points that end there. A statistic to the right of the dashed line rejects that number of factors at 5 percent. Main sample, eight rates.</figcaption>
+</figure>
+
+<h2>3. More series, more factors</h2>
+<p>Swanson leaves some futures contracts out of his panel. Contracts that overlap are highly correlated for technical reasons, and in a factor model they would look like a factor. What happens when series are added to his panel? With his eight rates both methods give three. With more series both give four or five. An exact factor model with three factors would give three in every panel.</p>
+<p>The split by market does not grow in this way. It gives two with his five futures. It gives three once futures that expire later than one year are added, in 51 to 86 percent of the orders of the futures, and it stays there.</p>
+<figure>
+<img src="figures/more_series.gif" alt="Moving chart. The estimated number of factors rises from two or three to four and five as series are added to one panel. In the version with two markets it stays at two or three.">
+<figcaption>One series is added in each step. Left: one panel. Right: the futures against five Treasury yields. The dashed line is the largest number that the criteria of Ahn and Perez can find. Main sample.</figcaption>
+</figure>
+
+<h2>4. Noise that neighboring rates share</h2>
+<p>The data cannot say which method is right. In artificial panels the right answer is known. The panels here have two factors, event sizes from the data, and noise that neighboring rates share to a varying degree. With a mild correlation of 0.3, the test of the literature finds more than two factors in 42 percent of the panels. The estimator of Ahn and Perez with random splits does so in 10 to 15 percent. The split by market is right in 89 to 95 percent of the panels at every level of correlation.</p>
+<p>The split by market has its own limit. When a weak third factor is added to the artificial panels, it finds the factor in only 4 to 17 percent of them.</p>
+<figure>
+<img src="figures/correlated_noise.gif" alt="Moving chart with three groups of bars, one for each method. As the noise of neighboring rates gets more correlated, the Cragg and Donald test and the random splits count three or more factors, while the split by market stays at two.">
+<figcaption>200 artificial panels with two factors for each level of correlation. Blue: the true number. Orange: too many. Grey: too few. The bars grow as the panels are counted.</figcaption>
+</figure>
+
+<h2>What is firm and what is not</h2>
+<h3>Firm</h3>
+<ul>
+<li>On Swanson's dates, the test of the literature and the estimator of Ahn and Perez both count three factors.</li>
+<li>On this panel the search of the test has several end points, and the estimate of the test is four in three of seven samples.</li>
+<li>In one panel both methods count more factors when neighboring series are added.</li>
+<li>In the artificial panels, noise that neighboring rates share makes the test of the literature count too many factors more often than the estimator of Ahn and Perez, and it does not affect the split by market.</li>
+</ul>
+<h3>Not firm</h3>
+<ul>
+<li>The public data are not Swanson's data, and the sample has 213 of his 241 dates.</li>
+<li>Whether his third factor is a factor or noise that neighboring rates share. The eight rates cannot decide it.</li>
+<li>The artificial panels follow one design.</li>
+<li>There is no proof that the search finds the global minimum of the test statistic.</li>
+</ul>
+
+<h2>Data and code</h2>
+<p>The data are public: the U.S. Monetary Policy Event-Study Database (USMPD) of Acosta, Ajello, Bauer, Loria and Miranda-Agrippino (2025), and the spreadsheet of Swanson (2021) with his announcement dates. A script downloads both. The <a href="https://github.com/tugsuz/fomc-rate-factors">repository</a> has the code, every result file behind the paper, and a script that builds the numbers in the text of the paper again from the result files and checks them.</p>
+<h3>References</h3>
+<ul>
+<li>Acosta, M., A. Ajello, M. Bauer, F. Loria and S. Miranda-Agrippino (2025). Financial market effects of FOMC communication. Federal Reserve Bank of San Francisco Working Paper 2025-30.</li>
+<li>Ahn, S. C. and M. F. Perez (2010). GMM estimation of the number of latent factors: with application to international stock markets. Journal of Empirical Finance 17(4), 783-802.</li>
+<li>Cragg, J. G. and S. G. Donald (1997). Inferring the rank of a matrix. Journal of Econometrics 76, 223-250.</li>
+<li>G&uuml;rkaynak, R. S., B. Sack and E. T. Swanson (2005). Do actions speak louder than words? The response of asset prices to monetary policy actions and statements. International Journal of Central Banking 1(1), 55-93.</li>
+<li>Swanson, E. T. (2021). Measuring the effects of Federal Reserve forward guidance and asset purchases on financial markets. Journal of Monetary Economics 118, 32-53.</li>
+</ul>
+<p class="foot">Applied project for ECN 593, W. P. Carey School of Business, Arizona State University. It continues the term paper <a href="https://tugsuz.github.io/fomc-factor-structure/">Do FOMC statements change the factor structure of returns?</a> Contact: <a href="mailto:mehmettugsuz@gmail.com">mehmettugsuz@gmail.com</a></p>
+</main>
+</body>
+</html>
