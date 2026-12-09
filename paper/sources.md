@@ -69,5 +69,5 @@ Each line below is a part of the text that the script built again from the files
 | rejects two factors in 0.73 of the panels with the first starting point alone and in 0.59 with the wider search | `simulation.csv, row (data, 0, 1)` | yes |
 | my sample has 213 of his 241 dates | `panel.txt` | yes |
 
-Statements about methods are marked in the .tex file with comment lines (`% AP10`, `% CD97`, `% GSS05`, `% SW21`, `% ADP18`),
+Statements about methods are marked in the .tex file with comment lines (`% AP10`, `% CD97`, `% GSS05`, `% SW21`),
 and readings that are mine with `% MINE`.

@@ -362,7 +362,7 @@ def main():
              "| Part of the text | Source | Found |", "|---|---|---|"]
     for p, s in lst:
         lines.append(f"| {p.replace('|', '/')} | `{s}` | {'no' if (p, s) in missing else 'yes'} |")
-    lines += ["", "Statements about methods are marked in the .tex file with comment lines (`% AP10`, `% CD97`, `% GSS05`, `% SW21`, `% ADP18`),",
+    lines += ["", "Statements about methods are marked in the .tex file with comment lines (`% AP10`, `% CD97`, `% GSS05`, `% SW21`),",
               "and readings that are mine with `% MINE`."]
     with open(os.path.join(PAPER, "sources.md"), "w") as f:
         f.write("\n".join(lines) + "\n")

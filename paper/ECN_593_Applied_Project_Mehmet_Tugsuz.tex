@@ -7,10 +7,9 @@
 % The tables between the lines "%%BEGIN:name" and "%%END:name" are written by code/ecn593_paper_tables_v3.py from the csv files in E/.
 % Run from inside code/:  python3 ecn593_paper_tables_v3.py   It fills the tables, checks every number in the text against E/
 % and writes paper/sources.md. Do not edit the tables by hand; edit the script.
-% METHOD STATEMENTS. Lines that start with "% AP10", "% ADP18", "% CD97", "% GSS05", "% SW21" give the place in the paper for a statement
+% METHOD STATEMENTS. Lines that start with "% AP10", "% CD97", "% GSS05", "% SW21" give the place in the paper for a statement
 % about a method.
 %   AP10  = Ahn and Perez (2010), Journal of Empirical Finance 17(4), 783-802.
-%   ADP18 = Ahn, Dieckmann and Perez (2018), Review of Financial Economics 36(4), 321-347.
 %   CD97  = Cragg and Donald (1997), Journal of Econometrics 76, 223-250.
 %   GSS05 = Gurkaynak, Sack and Swanson (2005), International Journal of Central Banking 1(1), 55-93 (read: working paper of Nov 2004).
 %   SW21  = Swanson (2021), Journal of Monetary Economics 118, 32-53.
@@ -134,11 +133,9 @@ Under the null it is asymptotically chi-squared with
 \end{equation}
 degrees of freedom. With $N = 8$ these are 28, 20, 13, 7 and 2 for $m_0 = 0, \dots, 4$, so the test can check up to four factors. The estimate is the smallest $m_0$ that is not rejected. Because $\hat V$ uses fourth moments, the test does not assume normal data.
 
-% ADP18 footnote 6 (p. 346): the Cragg and Donald method needs weaker distributional assumptions, but, with reference to Donald, Fortuna and
-%       Pipiras (2005), it is hard to compute and may fail to locate a solution because it needs nonlinear optimization.
 % MINE: the bound Psi >= 0. GSS05 and SW21 do not say how they search or whether they bound the noise variances. I impose the bound because a
 %       factor model has noise variances that are not negative, and I report the value without the bound as well.
-Three features of this test matter below. First, the minimum in \eqref{eq:W} has no closed form. It is a nonlinear least squares problem in $N m_0 + N$ parameters and must be searched from starting values. Ahn, Dieckmann and Perez (2018, footnote 6) note, with reference to Donald, Fortuna and Pipiras (2005), that this approach is hard to compute and may fail to locate a solution. Second, a noise variance cannot be negative, so the minimum can lie on the boundary, with a fitted noise variance of zero. The chi-squared limit is derived for noise variances that are positive, so I read a zero as a warning sign. Third, $\hat V$ has $N(N+1)/2$ rows, 36 at $N = 8$ and 78 at $N = 12$, and it is estimated from about 200 events.
+Three features of this test matter below. First, the minimum in \eqref{eq:W} has no closed form. It is a nonlinear least squares problem in $N m_0 + N$ parameters and must be searched from starting values. Second, a noise variance cannot be negative, so the minimum can lie on the boundary, with a fitted noise variance of zero. The chi-squared limit is derived for noise variances that are positive, so I read a zero as a warning sign. Third, $\hat V$ has $N(N+1)/2$ rows, 36 at $N = 8$ and 78 at $N = 12$, and it is estimated from about 200 events.
 
 \subsection{The estimator of Ahn and Perez}
 % AP10 Section 2: model (1) and Assumptions A to E; C2: cov(eps_it, eps_jt) = 0 for all i != j (exact factor model).
@@ -168,9 +165,9 @@ I use the estimator in two versions.
 
 % MINE: for one fixed split the moment conditions (6) use only the zero correlation between the noise of group one (in u_t) and the noise of
 %       group two (in z_t). AP10 state C2 for all pairs; they say in Section 2 that C2 is not required for the test of Section 4 with observed
-%       candidate factors. CD97 footnote 12: the rank of the covariance between nonoverlapping subvectors (Gill and Lewbel 1992) is a lower
+%       candidate factors. CD97 footnote 12: the rank of the covariance between nonoverlapping subvectors is a lower
 %       bound for the number of factors.
-\textit{Two markets.} Group one holds the futures and group two the Treasury yields. The split is fixed, and only the choice of the stand-ins among the futures varies. Condition \eqref{eq:cross} now needs only that the noise of a futures rate is uncorrelated with the noise of a Treasury yield. Noise that neighboring futures share, or neighboring yields, does no harm, because $u_t$ in \eqref{eq:moments} contains only noise of group one and $z_t$ only noise of group two. The price is that this version finds $r$, the number of factors of the futures that are correlated with the Treasury yields, and not $m$. Cragg and Donald (1997, footnote 12) make this point about Gill and Lewbel (1992), who test the rank of the covariance between two subvectors. Such a rank is a lower bound for the number of factors. Tugsuz (2026) uses this version.
+\textit{Two markets.} Group one holds the futures and group two the Treasury yields. The split is fixed, and only the choice of the stand-ins among the futures varies. Condition \eqref{eq:cross} now needs only that the noise of a futures rate is uncorrelated with the noise of a Treasury yield. Noise that neighboring futures share, or neighboring yields, does no harm, because $u_t$ in \eqref{eq:moments} contains only noise of group one and $z_t$ only noise of group two. The price is that this version finds $r$, the number of factors of the futures that are correlated with the Treasury yields, and not $m$. Cragg and Donald (1997, footnote 12) note that the rank of the covariance between two subvectors is a lower bound for the number of factors. Tugsuz (2026) uses this version.
 
 \begin{table}[t]
 \centering
@@ -268,7 +265,7 @@ $m_0$ & $W$ & First start & Share & Zero variances & Without bound \\
 \end{table}
 
 % SRC E/cd_search.txt (200 starting points), E/cd_test.csv (first start, zero variances, without bound; estimate_first_start by sample).
-\textit{The search.} The statistic is a minimum, and Table~\ref{tab:search} shows that the minimum is hard to find. For the test of two factors the first starting point ends at 36.0. The smallest value that I find is 30.4. Of 200 starting points, 14 percent reach it and 60 percent end at 36.0. I found 30.4 reliably only with a second search that first drops the bound on the noise variances. I cannot prove that 30.4 is the global minimum; it is the smallest value over all searches. On the main sample the decision is the same with 36.0. On three other samples it is not: with the first starting point alone the estimate is one factor higher (last column of Table~\ref{tab:cd}). This is the difficulty that Ahn, Dieckmann and Perez (2018) warn of.
+\textit{The search.} The statistic is a minimum, and Table~\ref{tab:search} shows that the minimum is hard to find. For the test of two factors the first starting point ends at 36.0. The smallest value that I find is 30.4. Of 200 starting points, 14 percent reach it and 60 percent end at 36.0. I found 30.4 reliably only with a second search that first drops the bound on the noise variances. I cannot prove that 30.4 is the global minimum; it is the smallest value over all searches. On the main sample the decision is the same with 36.0. On three other samples it is not: with the first starting point alone the estimate is one factor higher (last column of Table~\ref{tab:cd}).
 
 \textit{The boundary.} At the minima for one, two and four factors on the main sample, between one and three fitted noise variances are zero. At the minimum for three factors none is zero. So the model that the test selects has a regular solution, and the smaller models that it rejects sit on the boundary.
 
@@ -439,15 +436,9 @@ One question stays open: is the third factor of Swanson a factor, or noise that 
 \newcommand{\rf}{\par\hangindent=1.5em\hangafter=1\noindent}
 \rf \textsc{Acosta, M., A. Ajello, M. Bauer, F. Loria, and S. Miranda-Agrippino} (2025): ``Financial Market Effects of FOMC Communication,'' Federal Reserve Bank of San Francisco Working Paper 2025-30.
 
-\rf \textsc{Ahn, S. C., S. Dieckmann, and M. F. Perez} (2018): ``Is There a Missing Factor? A Canonical Correlation Approach to Factor Models,'' \emph{Review of Financial Economics}, 36(4), 321-347.
-
 \rf \textsc{Ahn, S. C., and M. F. Perez} (2010): ``GMM Estimation of the Number of Latent Factors: With Application to International Stock Markets,'' \emph{Journal of Empirical Finance}, 17(4), 783-802.
 
 \rf \textsc{Cragg, J. G., and S. G. Donald} (1997): ``Inferring the Rank of a Matrix,'' \emph{Journal of Econometrics}, 76, 223-250.
-
-\rf \textsc{Donald, S. G., N. Fortuna, and V. Pipiras} (2005): ``On the Rank Estimation in Symmetric Matrices: The Case of Indefinite Estimators,'' working paper, CEMPRE. Cited from Ahn, Dieckmann and Perez (2018).
-
-\rf \textsc{Gill, L., and A. Lewbel} (1992): ``Testing the Rank and Definiteness of Estimated Matrices with Application to Factor, State-Space and ARMA Models,'' \emph{Journal of the American Statistical Association}, 87, 766-776. Cited from Cragg and Donald (1997).
 
 \rf \textsc{G\"urkaynak, R. S., B. Sack, and E. T. Swanson} (2005): ``Do Actions Speak Louder Than Words? The Response of Asset Prices to Monetary Policy Actions and Statements,'' \emph{International Journal of Central Banking}, 1(1), 55-93.
 
